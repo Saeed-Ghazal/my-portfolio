@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+Personal portfolio for an AI Engineer: a public single page and a private admin dashboard.
+
+Read `SPEC.md` before making changes. It is the source of truth for scope, schema, permissions, and phases.
+
+## Current status
+
+Phase 1 (public UI) is built and approved. The owner approved a first release before Phase 2: the public page only, with links in place of the contact form (`contact-form.tsx` is kept for Phase 5). Content lives in `src/lib/content.ts`; the certificates are real (source files in `references/Certificates`, never committed). The public address comes from `src/lib/site.ts`, security headers from `next.config.ts`. There is no Supabase, admin, or email code yet. Update this section when the owner approves a phase.
+
+## Working rules
+
+- Work on one approved phase at a time. Do not start the next without the owner's approval.
+- Explain the planned files and approach before implementing a phase.
+- Do not change the stack or scope silently. Ask about consequential architecture or security decisions that `SPEC.md` does not cover.
+- Prefer simple solutions. Do not add services or abstractions without a present need.
+- Check current official documentation for Next.js, Supabase, Resend, Turnstile, and Vercel APIs.
+- Run checks and report their actual results. Do not claim a security control works until its enforcement is tested.
+- End each phase with changed files, commands run, test results, limitations, and the proposed next phase.
+- Reply to the owner in Arabic. Write code, comments, and website content in English.
+
+## Security rules
+
+- Every admin page and mutation checks session, `admins` membership, and `aal2` on the server.
+- RLS and Storage policies enforce the same membership and `aal2` checks.
+- Admin operations use the user's session. The Supabase secret key is only for contact-form processing.
+- Never expose, log, commit, or request secrets in chat. Use `.env.local`.
+- Never render HTML from database content. Accept `https://` external links only.
+
+## Content rules
+
+- Never invent qualifications, employers, project results, or certificates. Mark mock data clearly.
+
+## Commands
+
+- `npm run dev`: local site at http://localhost:3000
+- `npm run lint`: ESLint
+- `npx tsc --noEmit`: type check
+- `npm run build`: production build

@@ -1,0 +1,2238 @@
+@import "tailwindcss" source("..");
+
+:root {
+  --ink: #0e0c13;
+  --violet: #7a3ff2;
+  --lilac: #cbb5ff;
+  --mist: #f5f2fa;
+
+  --bg: var(--ink);
+  --surface: #1a1721;
+  --text: #f6f3fb;
+  --muted: #b4adc0;
+  --line: #37313f;
+  --accent-text: var(--lilac);
+  --error: #ffd0d6;
+
+  /* Project cards: one frame color, whatever the photo. */
+  --card: #1f1b28;
+  --card-shadow: 0 1.75rem 3.5rem -1.75rem #0e0c1366;
+
+  /* Violet belongs to the hero and the contact section only. */
+  --hero-bg: linear-gradient(180deg, #35106f 0%, #5a22b8 45%, #1d0a3a 100%);
+  --hero-glow-1: #a066ff;
+  --hero-glow-2: #7b2ff0;
+  --hero-glow-3: #c04dff99;
+  --scan: #e4d6ff;
+  --tracker: #fff;
+  /* Text tints and the color run of the last name, repeated in small doses
+     further down. The orange is the robot's ball. */
+  --tint-1: #dccdff;
+  --tint-2: #ffa8e4;
+  --tint-3: #ffb27a;
+  --name-1: #c3a8ff;
+  --name-2: #ff8fdc;
+  --name-3: #ff9a4d;
+  --contact-bg: linear-gradient(160deg, #6a2be0, #35106f 60%, #1d0a3a);
+  --field: #cbb5ff1f;
+  --field-lit: #d9c6ff;
+  --field-line: #ffffff66;
+  /* Glass buttons: plain, violet for the main action, dark on photos. */
+  --glass: #cbb5ff2b;
+  --glass-hover: #cbb5ff52;
+  --glass-edge: #ffffff4d;
+  --glass-shine: #ffffff8f;
+  --glass-shadow: #08041466;
+  --glass-violet: #7a3ff2c7;
+  --glass-violet-hover: #8d58fbe6;
+  /* The small robot, dim enough to read the header's words over it. */
+  --mini-body: #7f71ab;
+  --mini-cap: #453869;
+  /* What the faint name at the end is mixed into. */
+  --closing-base: #2a0d58;
+  /* Light and scan rings behind the plain sections. */
+  --ambient: #7a3ff24d;
+  --rings: 0.4;
+  /* Corner of the colored sections, laid on the page like sheets. */
+  --sheet: clamp(2rem, 4vw, 4.5rem);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: var(--mist);
+  --surface: #ffffff;
+  --text: #1a1424;
+  --muted: #5d556b;
+  --line: #d9d2e4;
+  --accent-text: #6126d9;
+  --error: #8f0c30;
+
+  --card: #ffffff;
+  --card-shadow: 0 1.75rem 3.5rem -1.5rem #6126d942;
+
+  --hero-bg: linear-gradient(180deg, #c9b0ff 0%, #ddccff 45%, var(--mist) 100%);
+  --hero-glow-1: #f1e8ff;
+  --hero-glow-2: #b48fff;
+  --hero-glow-3: #e6b3ff99;
+  --scan: #6126d9;
+  --tracker: #6126d9;
+  --tint-1: #4d14c4;
+  --tint-2: #8a0f74;
+  --tint-3: #8f2f0a;
+  --name-1: #5a1fd6;
+  --name-2: #b01590;
+  --name-3: #d14a0c;
+  --contact-bg: linear-gradient(160deg, #c9b0ff, #e4d8fb 60%, var(--mist));
+  --glass: #ebe0ff9e;
+  --glass-hover: #d9c6ffd9;
+  --glass-edge: #6126d947;
+  --glass-shine: #ffffff;
+  --glass-shadow: #6126d94d;
+  --glass-violet: #6126d9d6;
+  --glass-violet-hover: #6f35e6f2;
+  --mini-body: #c0b5dd;
+  --mini-cap: #9486bd;
+  --closing-base: #e6dbfb;
+  --ambient: #b48fff59;
+  --rings: 0.35;
+  --field: #ffffff9e;
+  --field-lit: #6126d9;
+  --field-line: #75648f;
+  color-scheme: light;
+}
+
+/* A tinted section, so the page changes rhythm: deep lilac in the dark theme,
+   white in the light one. */
+.band {
+  --bg: #2a1d47;
+  --muted: #c6bbdb;
+  --line: #4b3b6e;
+  /* Light from above, so the sheet is not one flat color. */
+  background:
+    radial-gradient(64rem 34rem at 72% 0, #8a4dff70, transparent),
+    linear-gradient(transparent 55%, #1d123680), var(--bg);
+  color: var(--text);
+  border-radius: var(--sheet);
+}
+
+[data-theme="light"] .band {
+  --bg: #ffffff;
+  --muted: #5d556b;
+  --line: #ddd5ea;
+  background:
+    radial-gradient(64rem 34rem at 72% 0, #b48fff3d, transparent), var(--bg);
+}
+
+/* Lifts the darker logos off the deep lilac. */
+:root:not([data-theme="light"]) .band .skill img {
+  filter: brightness(1.15) drop-shadow(0 0 1px #cbb5ff80);
+}
+
+.contact {
+  /* Clips the robot's canvas without becoming a scroll container. */
+  overflow: clip;
+  background: var(--contact-bg);
+  border-radius: var(--sheet) var(--sheet) 0 0;
+}
+
+/* The page's last word is set nearly as large as the name it opens with. */
+.contact-title {
+  width: fit-content;
+  /* Keeps the letters' lower parts inside the painted box. */
+  padding-bottom: 0.08em;
+  font-size: clamp(4rem, 7.6vw, 8rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    var(--tint-1) 10%,
+    var(--tint-2) 55%,
+    var(--tint-3)
+  );
+  background-clip: text;
+}
+
+/* Sections on the page's own color, with the hero's light and scan behind. */
+.plain {
+  position: relative;
+  isolation: isolate;
+  /* Only sideways: the light under the pointer may cross into the next one. */
+  overflow-x: clip;
+}
+
+/* The sheets lie on top of that light. */
+.band,
+.contact {
+  position: relative;
+  z-index: 1;
+}
+
+.scan-field {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  color: var(--scan);
+  pointer-events: none;
+}
+
+.scan-points {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Moved and faded by ScanField. */
+.scan-light {
+  position: absolute;
+  left: -18rem;
+  top: -18rem;
+  display: grid;
+  place-items: center;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(closest-side, var(--ambient), transparent);
+  opacity: 0;
+}
+
+/* With a mouse, points over the whole section stand in for the rings. */
+@media (hover: hover) {
+  .scan-rings svg {
+    display: none;
+  }
+}
+
+.scan-rings {
+  position: absolute;
+  color: var(--scan);
+  background: radial-gradient(closest-side, var(--ambient), transparent);
+  pointer-events: none;
+}
+
+.scan-rings svg {
+  width: 100%;
+  height: 100%;
+  opacity: var(--rings);
+  mask: radial-gradient(closest-side, #000 20%, transparent);
+}
+
+.rings-about {
+  width: max(34rem, 52vw);
+  right: -24vw;
+  bottom: 0;
+  aspect-ratio: 2.1;
+}
+
+.rings-projects {
+  width: max(34rem, 62vw);
+  right: -10vw;
+  top: 0;
+  aspect-ratio: 2.4;
+}
+
+.rings-certificates {
+  width: max(34rem, 60vw);
+  right: 0;
+  top: 0;
+  aspect-ratio: 2.2;
+}
+
+/* On small screens text fills the width, so the rings move off to the side and
+   About keeps the light alone. */
+@media (max-width: 1023px) {
+  .rings-projects,
+  .rings-certificates {
+    right: -17rem;
+  }
+
+  .rings-about svg {
+    display: none;
+  }
+}
+
+/* The page closes the way it opens: the name, with the robot standing on it
+   and the scan spreading from its wheels. The letters rest on the footer. */
+.closing {
+  --closing-name: 18.1cqw;
+  /* Just above the tall letters, so they cover nothing of the robot: its front
+     wheels come a little below its place. */
+  --wheel-room: 1.75rem;
+  --robot-floor: calc(var(--closing-name) * 0.74 + var(--wheel-room));
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Mixed colors rather than see-through ones, so the scan stays behind. */
+.closing-name {
+  position: relative;
+  z-index: 1;
+  font-size: var(--closing-name);
+  font-weight: 800;
+  /* The height of the tall letters, without the room for descenders. */
+  line-height: 0.74;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--name-1) 34%, var(--closing-base)),
+    color-mix(in srgb, var(--name-2) 34%, var(--closing-base)) 55%,
+    color-mix(in srgb, var(--name-3) 38%, var(--closing-base))
+  );
+  background-clip: text;
+}
+
+.closing-name > span {
+  display: block;
+}
+
+.closing-name > span + span {
+  margin-top: 0.14em;
+}
+
+.contact-robot {
+  right: 0;
+  bottom: var(--robot-floor);
+  width: 7rem;
+  height: 8.5rem;
+}
+
+.scan-rings.rings-closing {
+  z-index: -1;
+  width: 46rem;
+  aspect-ratio: 3;
+  /* Centered under the robot. */
+  right: -19.5rem;
+  bottom: calc(var(--robot-floor) - 7.2rem);
+}
+
+/* Keeps the message under the form off the robot. */
+.contact-status {
+  max-width: calc(100% - 9rem);
+}
+
+@media (min-width: 1024px) {
+  .closing {
+    --closing-name: 11.68cqw;
+    --wheel-room: 2.5rem;
+  }
+
+  .closing-name > span {
+    display: inline;
+  }
+
+  .contact-robot {
+    width: 11.5rem;
+    height: 14rem;
+  }
+
+  .scan-rings.rings-closing {
+    width: 76rem;
+    right: -32.25rem;
+    bottom: calc(var(--robot-floor) - 11.6rem);
+  }
+
+  .contact-status {
+    max-width: calc(100% - 14rem);
+  }
+}
+
+/* Every button. The page shows through, blurred; the light comes from above. */
+@utility glass {
+  border: 1px solid var(--glass-line, var(--glass-edge));
+  background-color: var(--glass-fill, var(--glass));
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--glass-shine) 38%, transparent),
+    transparent 42%
+  );
+  backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -0.6rem 0.8rem -0.7rem
+      color-mix(in srgb, var(--glass-shine) 45%, transparent),
+    0 0.7rem 1.4rem -0.7rem var(--glass-shadow);
+  transition:
+    background-color 0.3s,
+    translate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.2s;
+
+  &:hover,
+  a:hover > & {
+    --glass-fill: var(--glass-fill-hover, var(--glass-hover));
+    translate: 0 -0.125rem;
+  }
+
+  &:active,
+  a:active > & {
+    scale: 0.97;
+  }
+}
+
+@utility glass-violet {
+  --glass-fill: var(--glass-violet);
+  --glass-fill-hover: var(--glass-violet-hover);
+  --glass-line: #ffffff59;
+  --glass-shine: #ffffff8f;
+  color: #fff;
+}
+
+/* On photos and video, whatever the theme. */
+@utility glass-dark {
+  --glass-fill: #0e0c1399;
+  --glass-fill-hover: #7a3ff2d9;
+  --glass-line: #ffffff59;
+  --glass-shine: #ffffff73;
+  color: #fff;
+}
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-violet: var(--violet);
+  --color-lilac: var(--lilac);
+  --color-mist: var(--mist);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent-text: var(--accent-text);
+  --color-error: var(--error);
+  --font-sans: var(--font-host-grotesk);
+}
+
+html {
+  /* Above a laptop screen every rem grows with the window, so large monitors
+     get a larger page instead of empty sides. */
+  font-size: max(100%, min(1.111vw, 2.2svh));
+  scroll-behavior: smooth;
+  /* Keeps focused controls clear of the fixed header. Sections cancel it, as
+     their own padding already leaves room. */
+  scroll-padding-top: 5.5rem;
+  scrollbar-color: var(--violet) var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background: var(--violet);
+  color: #fff;
+}
+
+/* In the base layer, so a stretched link can move its ring to the whole card. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+
+  .on-violet :focus-visible {
+    outline-color: var(--text);
+  }
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Avoids a single word on the last line. In the base layer, so a paragraph can
+   still ask for something else. */
+@layer base {
+  p {
+    text-wrap: pretty;
+  }
+}
+
+.shell {
+  width: min(100% - 2.5rem, max(84rem, 92vw));
+  margin-inline: auto;
+}
+
+main > section {
+  scroll-margin-top: -3.5rem;
+}
+
+@media (min-width: 1024px) {
+  main > section {
+    scroll-margin-top: -5.5rem;
+  }
+}
+
+/* Clear over the hero, solid as soon as the page moves under it. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.site-header[data-solid]::before {
+  opacity: 1;
+}
+
+.site-header-bar {
+  padding-block: 1.25rem;
+  transition: padding 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-solid] .site-header-bar {
+  padding-block: 0.625rem;
+}
+
+/* Shown only where the scroll position can move it (see the scroll-driven
+   rules below). */
+.scroll-progress {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+[data-solid] .scroll-progress {
+  opacity: 1;
+}
+
+.scroll-progress-line {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--name-1),
+    var(--name-2) 60%,
+    var(--name-3)
+  );
+}
+
+.scroll-progress-robot {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  /* Passes behind the header's words and buttons. */
+  height: 1.75rem;
+}
+
+.scroll-progress-robot .body {
+  fill: var(--mini-body);
+  stroke: color-mix(in srgb, var(--mini-body), #fff 45%);
+  stroke-width: 1.5;
+}
+
+.scroll-progress-robot .cap {
+  fill: var(--mini-cap);
+}
+
+.scroll-progress-robot .ball {
+  fill: #ff8a3c;
+}
+
+.nav-link {
+  --tone: var(--tint-1);
+}
+
+.nav-projects,
+#projects {
+  --tone: var(--tint-2);
+}
+
+.nav-skills,
+#skills {
+  --tone: var(--tint-3);
+}
+
+/* The same glass, in the section's color. */
+.nav-link[aria-current] {
+  --glass-fill: color-mix(in srgb, var(--tone) 24%, transparent);
+  --glass-line: color-mix(in srgb, var(--tone) 60%, transparent);
+  color: var(--tone);
+}
+
+.nav-link[aria-current]:hover {
+  --glass-fill: color-mix(in srgb, var(--tone) 36%, transparent);
+}
+
+.mobile-menu {
+  color: var(--text);
+  background: #2a1d47;
+  border: 1px solid #4b3b6e;
+  clip-path: inset(-5rem);
+  transition:
+    clip-path 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s,
+    display 0.25s allow-discrete;
+}
+
+[data-theme="light"] .mobile-menu {
+  background: #efe7ff;
+  border-color: #cfbff0;
+}
+
+.mobile-menu[hidden] {
+  opacity: 0;
+}
+
+@starting-style {
+  .mobile-menu:not([hidden]) {
+    clip-path: inset(0 0 100%);
+  }
+}
+
+.mobile-menu-item {
+  animation: menu-item 0.5s cubic-bezier(0.16, 1, 0.3, 1)
+    calc(60ms + var(--i) * 45ms) backwards;
+}
+
+@keyframes menu-item {
+  from {
+    transform: translateY(-1rem);
+    opacity: 0;
+  }
+}
+
+.mobile-link {
+  --tone: var(--tint-1);
+  color: var(--tone);
+}
+
+.mobile-link.nav-projects {
+  --tone: var(--tint-2);
+}
+
+.mobile-link.nav-skills {
+  --tone: var(--tint-3);
+}
+
+.mobile-link.nav-contact {
+  --tone: var(--text);
+}
+
+.mobile-link:is(:hover, [aria-current]) {
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+}
+
+.section-title {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  /* Ends in its section's own tone, the one that marks it in the header. The
+     padding keeps the letters' lower parts inside the painted box. */
+  width: fit-content;
+  margin-bottom: -0.16em;
+  padding-bottom: 0.16em;
+  color: transparent;
+  background: linear-gradient(
+    95deg,
+    var(--text) 35%,
+    var(--tone, var(--tint-1))
+  );
+  background-clip: text;
+}
+
+/* Hero: deep violet in the dark theme, pale violet in the light one. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: max(42rem, 100svh);
+  color: var(--text);
+  background: var(--hero-bg);
+}
+
+/* Gradients are drawn soft rather than blurred: only transforms animate. */
+.hero-glow {
+  position: absolute;
+  z-index: -1;
+  inset: -4%;
+  translate: calc(var(--mx, 0) * -26px) calc(var(--my, 0) * -20px);
+  pointer-events: none;
+}
+
+.hero-glow span {
+  position: absolute;
+  border-radius: 50%;
+  animation: drift 17s ease-in-out infinite alternate;
+}
+
+.hero-glow span:nth-child(1) {
+  inset: -5% 18% 5%;
+  background: radial-gradient(closest-side, var(--hero-glow-1), transparent);
+}
+
+.hero-glow span:nth-child(2) {
+  inset: -25% 55% 30% -15%;
+  background: radial-gradient(closest-side, var(--hero-glow-2), transparent);
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+
+.hero-glow span:nth-child(3) {
+  inset: 5% -18% 5% 58%;
+  background: radial-gradient(closest-side, var(--hero-glow-3), transparent);
+  animation-duration: 29s;
+}
+
+.hero-scan {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--scan);
+  pointer-events: none;
+}
+
+.hero[data-still] :is(.hero-glow span, .tracker, .tracker *) {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-9%, -5%) scale(0.92);
+  }
+  to {
+    transform: translate(10%, 8%) scale(1.14);
+  }
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 95vw;
+  aspect-ratio: 1;
+  left: 42%;
+  top: -42vw;
+  border-radius: 50%;
+  background: linear-gradient(200deg, #ffffff1f, transparent 62%);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 42%;
+  /* Reaches the page's color before the edge, so nothing is cut there. */
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--bg) 72%, transparent) 58%,
+    var(--bg) 94%
+  );
+  pointer-events: none;
+}
+
+/* Clears the dark sweater from behind the dark name. */
+@media (min-width: 1024px) {
+  [data-theme="light"] .hero::after {
+    height: 62%;
+    background:
+      radial-gradient(
+        38% 62% at 80% 66%,
+        color-mix(in srgb, var(--bg) 92%, transparent) 62%,
+        transparent
+      ),
+      linear-gradient(
+        transparent 46%,
+        color-mix(in srgb, var(--bg) 70%, transparent) 76%,
+        var(--bg) 95%
+      );
+  }
+}
+
+.hero-portrait {
+  position: absolute;
+  /* Hides the photo's lower edge while the layer shifts. */
+  bottom: -1rem;
+  /* Left of center so the name never covers the face. */
+  left: calc(50% - min(max(10vw, 23vw - 12rem), 16rem));
+  height: min(82%, 54rem);
+  aspect-ratio: 900 / 952;
+  translate: -50% 0;
+}
+
+.hero-portrait-layer {
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--mx, 0) * 14px) calc(var(--my, 0) * 9px);
+}
+
+/* The page's light on the portrait. The side nearer the pointer brightens. */
+.portrait-light,
+.portrait-light canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.portrait-light {
+  --light-right: 1;
+  --light-left: 0.75;
+  --light-tint: 1;
+  visibility: hidden;
+}
+
+[data-theme="light"] .portrait-light {
+  --light-right: 0.5;
+  --light-left: 0.4;
+  --light-tint: 0.9;
+}
+
+.portrait-light[data-ready] {
+  visibility: visible;
+}
+
+.portrait-light canvas {
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.portrait-light [data-layer="tint"] {
+  opacity: var(--light-tint);
+}
+
+.portrait-light [data-layer="right"] {
+  opacity: calc(var(--light-right) * (0.8 + var(--mx, 0) * 0.2));
+}
+
+.portrait-light [data-layer="left"] {
+  opacity: calc(var(--light-left) * (0.75 - var(--mx, 0) * 0.25));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-light[data-ready] {
+    animation: appear 900ms ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.hero {
+  --name: clamp(4rem, 8.2vw, 8.6rem);
+}
+
+.hero-name {
+  font-size: var(--name);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+}
+
+.tint-1 {
+  color: var(--tint-1);
+}
+
+.tint-2 {
+  color: var(--tint-2);
+}
+
+.tint-3 {
+  color: var(--tint-3);
+}
+
+/* The robot's orange ball lights the letters it stands on. The light shifts
+   with the pointer. The padding keeps tall letters inside the painted box. */
+.hero-last-name {
+  margin-block: -0.12em;
+  padding-block: 0.12em;
+  color: transparent;
+  background:
+    radial-gradient(
+      ellipse 62% 210% at calc(76% + var(--mx, 0) * 14%) 0%,
+      var(--name-3) 12%,
+      var(--name-2) 58%,
+      transparent
+    ),
+    var(--name-1);
+  background-clip: text;
+}
+
+@media (forced-colors: active) {
+  .hero-last-name,
+  .section-title,
+  .contact-title {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+/* Where the robot stands: on the tall letters at the end of the last name,
+   beside the first name. The canvas reaches past it so the robot has room to
+   drive in from the edge of the window. */
+.hero-robot {
+  right: 0;
+  bottom: calc(var(--name) * 1.09);
+  width: calc(var(--name) * 2.5);
+  height: calc(var(--name) * var(--robot, 2.75));
+}
+
+.robot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.robot-canvas {
+  position: absolute;
+  top: -12%;
+  left: -25%;
+  width: 190%;
+  height: 140%;
+}
+
+.cad {
+  position: relative;
+  max-width: min(30rem, 90%);
+}
+
+/* The drawing is a stencil, so it takes the page's colors in both themes. */
+.cad-drawing {
+  aspect-ratio: 725 / 473;
+  background: linear-gradient(
+    100deg,
+    var(--name-1) 10%,
+    var(--name-2) 60%,
+    var(--name-3)
+  );
+  mask: url("/images/a21-drawing.svg") left center / contain no-repeat;
+}
+
+/* The puzzle. Its letters look like what they hide in: points of the scan, a
+   dimension on the drawing. */
+.hidden-letter {
+  --pitch: 0.55rem;
+  position: absolute;
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  padding: 0.5rem;
+  color: var(--scan);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden-letter svg {
+  height: calc(var(--pitch) * 7);
+  fill: currentColor;
+  overflow: visible;
+}
+
+.hidden-letter circle {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.hidden-letter[data-shines] circle,
+.hidden-letter:focus-visible circle {
+  opacity: 1 !important;
+}
+
+.hidden-letter[data-shines] {
+  animation: shine 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes shine {
+  from {
+    filter: drop-shadow(0 0 0 transparent);
+    opacity: 0.7;
+  }
+  to {
+    filter: drop-shadow(0 0 0.5rem var(--name-1));
+  }
+}
+
+.hero-letter {
+  left: 1rem;
+  top: 38%;
+  translate: calc(var(--mx, 0) * -9px) calc(var(--my, 0) * -5px);
+}
+
+.contact-letter {
+  right: 0;
+  top: 0;
+}
+
+/* Rides on the small robot, over the header's buttons. */
+.scroll-progress[data-wanted] {
+  display: block;
+}
+
+.scroll-progress-catch {
+  z-index: 1;
+}
+
+.scroll-progress-catch .scroll-progress-line {
+  background: none;
+}
+
+.scroll-progress-catch .scroll-progress-robot {
+  width: 1.45rem;
+}
+
+[data-solid] .scroll-progress-catch .scroll-progress-robot {
+  pointer-events: auto;
+}
+
+.scroll-progress-catch .scroll-progress-robot::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
+
+/* Its lamp blinks while it wants to be caught. */
+.scroll-progress[data-wanted] .ball {
+  animation: blink 0.9s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes blink {
+  to {
+    fill: #fff;
+  }
+}
+
+/* A height, as written on a technical drawing. */
+.cad-dimension {
+  position: absolute;
+  left: calc(100% + 0.25rem);
+  top: 4%;
+  bottom: 6%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  color: var(--accent-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.cad-dimension::before {
+  content: "";
+  position: absolute;
+  inset: 0 0.6rem;
+  border-block: 1px solid;
+  background: linear-gradient(currentColor, currentColor) center / 1px 100%
+    no-repeat;
+}
+
+.cad-dimension > span {
+  position: relative;
+  padding-inline: 0.25rem;
+  background: var(--bg);
+}
+
+.puzzle-invite {
+  color: color-mix(in srgb, var(--text) 82%, transparent);
+  transition: color 0.2s;
+}
+
+.puzzle-invite:hover {
+  color: var(--text);
+}
+
+.puzzle-invite svg {
+  color: var(--name-3);
+}
+
+.letter-slots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.letter-slot,
+.letter-tile {
+  display: grid;
+  place-items: center;
+  width: var(--slot, 2.75rem);
+  height: var(--slot, 2.75rem);
+  border: 1px dashed color-mix(in srgb, var(--text) 45%, transparent);
+  border-radius: 0.6rem;
+  font-size: calc(var(--slot, 2.75rem) * 0.5);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.letter-slot[data-filled] {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-violet);
+  color: #fff;
+  animation: letter-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.letter-tile {
+  border-style: solid;
+  background: var(--glass);
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
+}
+
+.letter-tile:hover {
+  background: var(--glass-hover);
+}
+
+.letter-tile[aria-disabled="true"] {
+  opacity: 0.3;
+}
+
+@keyframes letter-in {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+.letter-slots[data-wrong] {
+  animation: shake 0.45s;
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -0.4rem;
+  }
+  40%,
+  80% {
+    translate: 0.4rem;
+  }
+}
+
+/* The clue in hand. Over the page, like the small screens' menu. */
+.puzzle-note {
+  --slot: 2rem;
+  position: fixed;
+  z-index: 35;
+  inset-inline: 0;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  width: min(100% - 2rem, 25rem);
+  margin-inline: auto;
+  padding: 0.8rem 0.8rem 0.8rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1.25rem 3rem -1rem #0e0c13a6;
+}
+
+.puzzle-note:focus,
+.drive-pad:focus {
+  outline: none;
+}
+
+.puzzle-note > button {
+  grid-area: 1 / 2 / 3;
+}
+
+/* In front of the closing robot, which can be driven behind the form and the
+   links. The empty parts let clicks through to it. */
+.contact-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.contact-grid,
+.contact-grid > * {
+  pointer-events: none;
+}
+
+.contact-grid > * > * {
+  pointer-events: auto;
+}
+
+/* Between the form and the name. Its height keeps the robot's top clear of the
+   form. */
+.robot-lock {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 1.75rem;
+}
+
+.robot-lock[data-driving] {
+  visibility: hidden;
+}
+
+.robot-lock-text {
+  max-width: calc(100% - 9rem);
+  min-height: 4lh;
+  margin-top: 0.75rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+/* Stays readable with the robot parked behind it. */
+.robot-lock-text > span {
+  padding: 0.15em 0.5em;
+  margin-left: -0.5em;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--closing-base) 78%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@media (min-width: 1024px) {
+  .robot-lock {
+    margin-top: -1.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .robot-lock-text {
+    min-height: 1lh;
+    max-width: calc(100% - 14rem);
+    font-size: 1.125rem;
+  }
+}
+
+.robot-touch {
+  position: absolute;
+  z-index: 2;
+}
+
+/* The light runs out over the floor when the lock opens. */
+.open-wave {
+  position: absolute;
+  z-index: -1;
+  right: 3.5rem;
+  bottom: var(--robot-floor);
+  pointer-events: none;
+}
+
+.open-wave > span {
+  position: absolute;
+  width: 8rem;
+  aspect-ratio: 2.2;
+  translate: -50% -50%;
+  border: 0.15rem dotted var(--scan);
+  border-radius: 50%;
+  opacity: 0;
+  animation: open-wave 1.8s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.open-wave > :nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.open-wave > :nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes open-wave {
+  from {
+    opacity: 1;
+  }
+  to {
+    width: 130rem;
+    opacity: 0;
+  }
+}
+
+.drive-pad {
+  position: fixed;
+  z-index: 35;
+  inset-inline: 0;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.4rem;
+  width: min(100% - 1rem, 21rem);
+  margin-inline: auto;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 1.9rem;
+  background: var(--surface);
+  box-shadow: 0 1.25rem 3rem -1rem #0e0c13a6;
+  user-select: none;
+}
+
+.drive-pad-game {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  line-height: 1.25;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.drive-pad > :last-child {
+  flex: 1;
+}
+
+/* One row, low enough to leave the name at the end in sight. */
+@media (min-width: 640px) {
+  .drive-pad {
+    flex-wrap: nowrap;
+    width: fit-content;
+    border-radius: 99rem;
+  }
+
+  .drive-pad-game {
+    width: 18.5rem;
+    padding-left: 1.1rem;
+  }
+}
+
+/* A table tennis ball on the floor by the closing robot. Moved by BallGame:
+   the outer box along the floor, the ball inside it up and down. */
+.ball-layer {
+  position: absolute;
+  right: 3.5rem;
+  bottom: var(--robot-floor);
+  pointer-events: none;
+}
+
+.ball-spot {
+  position: absolute;
+  visibility: hidden;
+  width: var(--ball);
+  height: var(--ball);
+  left: calc(var(--ball) / -2);
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+
+.ball-spot::before {
+  content: "";
+  position: absolute;
+  inset: 72% -12% -18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #08041499, transparent);
+}
+
+.ball-spot > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fff 6%,
+    var(--ball-color) 42%,
+    var(--ball-shade)
+  );
+}
+
+[data-theme="light"] .ball-spot > span {
+  box-shadow: 0 0 0 1.5px #4d14c480;
+}
+
+/* Ball, robot, ball: what is nearer covers what is farther. On small screens
+   the first name steps behind them. */
+.robot-lock[data-free] ~ .contact-robot {
+  z-index: 1;
+}
+
+@media (max-width: 1023px) {
+  .robot-lock[data-free] ~ .closing-name {
+    z-index: -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ball-layer {
+    right: 5.75rem;
+  }
+}
+
+.drive-key {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.drive-key[data-held] {
+  --glass-fill: var(--glass-violet);
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .hidden-letter {
+    --pitch: 0.85rem;
+  }
+
+  .hero-letter {
+    left: 9%;
+    top: 50%;
+  }
+
+  .open-wave {
+    right: 5.75rem;
+  }
+
+  /* Beside the hero's buttons, not over them. */
+  .puzzle-note {
+    left: max(1.25rem, 4vw);
+    right: auto;
+    margin: 0;
+  }
+}
+
+/* Tracking frame, with the face-tracking robot's three status lights. */
+.tracker {
+  position: absolute;
+  left: 52%;
+  top: 28%;
+  width: 41%;
+  aspect-ratio: 1 / 1.1;
+  translate: -50% -50%;
+  color: var(--tracker);
+  animation: lock-on 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s backwards;
+  pointer-events: none;
+}
+
+.project-tracker {
+  position: absolute;
+  aspect-ratio: 1 / 1.1;
+  translate: -50% -50%;
+  color: #fff;
+}
+
+/* The same corners around the visitor's pointer. Moved by CursorFrame. */
+.cursor-frame {
+  --arm: 0.6rem;
+  position: fixed;
+  /* Under the header, like the page it frames. */
+  z-index: 30;
+  inset: 0;
+  overflow: clip;
+  color: var(--tracker);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.cursor-frame[data-header] {
+  z-index: 45;
+}
+
+.cursor-frame[data-card] {
+  --arm: 1.4rem;
+}
+
+.cursor-frame[data-shown] {
+  opacity: 0.55;
+}
+
+.cursor-frame[data-shown][data-locked] {
+  opacity: 1;
+}
+
+/* Each corner is drawn inward from the point it is moved to. */
+.cursor-frame > span {
+  position: absolute;
+  width: var(--arm);
+  height: var(--arm);
+  border: 0 solid currentColor;
+  transition-property: width, height, margin;
+  transition-duration: 0.3s;
+}
+
+.cursor-frame > :nth-child(1) {
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 3px;
+}
+
+.cursor-frame > :nth-child(2) {
+  margin-left: calc(var(--arm) * -1);
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 3px;
+}
+
+.cursor-frame > :nth-child(3) {
+  margin: calc(var(--arm) * -1) 0 0 calc(var(--arm) * -1);
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 3px;
+}
+
+.cursor-frame > :nth-child(4) {
+  margin-top: calc(var(--arm) * -1);
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 3px;
+}
+
+.tracker-status {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.4rem;
+  color: #fff;
+  background: #0e0c13cc;
+}
+
+.tracker-light {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #42e07b;
+  animation: status-light 2.6s 0.2s backwards;
+}
+
+.tracker-labels {
+  display: grid;
+}
+
+.tracker-labels > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.tracker-labels > :nth-child(1) {
+  animation: status-lost 2.6s 0.2s backwards;
+}
+
+.tracker-labels > :nth-child(2) {
+  animation: status-near 2.6s 0.2s backwards;
+}
+
+.tracker-labels > :nth-child(3) {
+  opacity: 1;
+  animation: status-locked 2.6s 0.2s backwards;
+}
+
+/* Looks in two wrong places, overshoots the face, then settles on it. */
+@keyframes lock-on {
+  0% {
+    transform: translate(70%, 34%) scale(1.3);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  34% {
+    transform: translate(-24%, 24%) scale(1.15);
+  }
+  64% {
+    transform: translate(11%, -7%) scale(1.1);
+  }
+  82% {
+    transform: translate(-2.5%, 2%) scale(0.98);
+  }
+}
+
+@keyframes status-light {
+  0%,
+  44% {
+    background: #ff5a5f;
+  }
+  45%,
+  79% {
+    background: #ffd23f;
+  }
+  80% {
+    background: #42e07b;
+  }
+}
+
+@keyframes status-lost {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes status-near {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  45%,
+  79% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes status-locked {
+  0%,
+  79% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(18%);
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+.hero-line {
+  animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  clip-path: inset(-20% -10% -25% -10%);
+}
+
+.glass-card {
+  --px: 50%;
+  --py: 0px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  transition:
+    translate 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Lit edge and sheen that follow the pointer (see ShineArea). */
+.glass-card::before,
+.glass-card::after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.glass-card::before {
+  padding: 1.5px;
+  background: radial-gradient(
+    20rem circle at var(--px) var(--py),
+    var(--glow, var(--accent-text)),
+    transparent
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.glass-card::after {
+  background: radial-gradient(
+    26rem circle at var(--px) var(--py),
+    color-mix(in srgb, var(--glow, #fff) 13%, transparent),
+    transparent
+  );
+}
+
+@media (max-width: 767px) {
+  .project-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1.25rem;
+    padding: 0 1.25rem 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    overscroll-behavior-x: contain;
+  }
+
+  .project-row > * {
+    /* Leaves the next card in view, so the row reads as swipeable. */
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    /* The row would cut the shadow off. */
+    box-shadow: none;
+  }
+}
+
+.row-progress {
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.row-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  background: linear-gradient(
+    90deg,
+    var(--name-1),
+    var(--name-2) 50%,
+    var(--name-3)
+  );
+  transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-image {
+  transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.certificate {
+  box-shadow: var(--card-shadow);
+  transition:
+    translate 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s;
+}
+
+.certificate-zoom {
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+/* The six main skills, on glass like the buttons. */
+.glass-card.skill-tile {
+  border-color: var(--glass-edge);
+  background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--glass-shine) 26%, transparent),
+      transparent 45%
+    )
+    var(--glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 1.2rem 2rem -1.4rem var(--glass-shadow);
+}
+
+.skill > :first-child {
+  transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.certificate-dialog {
+  margin: auto;
+  max-width: 94vw;
+  max-height: 94svh;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.certificate-dialog[open] {
+  animation: enlarge 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes enlarge {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+}
+
+/* The picture itself grows, so the window around it only fades in. */
+@supports (view-transition-name: none) {
+  .certificate-dialog[open] {
+    animation: none;
+  }
+}
+
+::view-transition-group(certificate) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The new theme is uncovered by a circle drawn in SiteHeader. */
+[data-theme-wipe]::view-transition-old(root),
+[data-theme-wipe]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.certificate-dialog::backdrop {
+  background: #0e0c13d9;
+  backdrop-filter: blur(8px);
+}
+
+.skill-group {
+  position: relative;
+}
+
+.skill-group::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Only the first line carries the name's colors. */
+.skill-group.lead::before {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--name-1),
+    var(--name-2) 50%,
+    var(--name-3)
+  );
+}
+
+/* Motion below the hero, tied to the scroll position. Each section moves in its
+   own way. Browsers without scroll-driven animation show everything in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block;
+    }
+
+    .scroll-progress-line {
+      animation: drive linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* One robot at a time. The small one drives in once the big one has left
+       the hero, and is off the page before it comes back at the end. */
+    :root {
+      timeline-scope: --hero, --closing-robot;
+    }
+
+    .hero {
+      view-timeline: --hero;
+    }
+
+    .contact-robot {
+      view-timeline: --closing-robot;
+    }
+
+    .scroll-progress-robot {
+      animation:
+        take-over linear both,
+        hand-over linear forwards;
+      animation-timeline: --hero, --closing-robot;
+      animation-range:
+        exit-crossing 42% exit-crossing 58%,
+        entry calc(0% - 36svh) entry 0%;
+    }
+
+    /* Leaving the hero: the portrait stays behind the name for a while. */
+    .hero-portrait {
+      animation: sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+
+    /* Titles rise from under a line, like the name in the hero. */
+    .section-title,
+    .contact-title {
+      animation: title-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 26%;
+    }
+
+    /* The colored sheets widen as they arrive. */
+    .band,
+    .contact {
+      animation: unfold linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .contact {
+      animation-name: unfold-last;
+    }
+
+    /* The scan spreads from its sensor. */
+    .scan-rings svg {
+      animation: spread linear both;
+      animation-timeline: view();
+    }
+
+    /* About: the statement is read out word by word. */
+    .lit-text {
+      view-timeline: --statement;
+    }
+
+    .lit-word {
+      animation: light-up linear both;
+      animation-timeline: --statement;
+      animation-range: cover calc(14% + var(--at) * 30%) cover
+        calc(22% + var(--at) * 30%);
+    }
+
+    /* The robot's drawing is plotted from left to right. */
+    .cad-drawing {
+      animation: plot linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 48%;
+    }
+
+    /* Projects: the featured photo and video slide apart like a gripper, and
+       the other photos drift inside their frames. */
+    .featured-card,
+    .project-card {
+      view-timeline: --card;
+    }
+
+    .featured-photo,
+    .featured-video {
+      animation: open-left linear both;
+      animation-timeline: --card;
+      animation-range: entry 15% cover 40%;
+    }
+
+    .featured-video {
+      animation-name: open-right;
+    }
+
+    /* The frame hunts for the robot's head while the card scrolls in. */
+    .project-tracker {
+      animation: lock-on linear backwards;
+      animation-timeline: --card;
+      animation-range: cover 22% cover 50%;
+    }
+
+    .featured-photo-layer {
+      animation: settle linear both;
+      animation-timeline: --card;
+      animation-range: entry 0% cover 60%;
+    }
+
+    .project-card .project-image {
+      animation: drift-through linear both;
+      animation-timeline: --card;
+    }
+
+    /* Skills: each line is drawn from the left, then its skills step up. */
+    .skill-group {
+      view-timeline: --group;
+    }
+
+    .skill-group::before {
+      transform-origin: left;
+      animation: draw-line linear both;
+      animation-timeline: --group;
+      animation-range: entry 0% cover 34%;
+    }
+
+    .skill {
+      animation: step-up linear both;
+      animation-timeline: --group;
+      animation-range: cover calc(5% + var(--i) * 1.6%) cover
+        calc(19% + var(--i) * 1.6%);
+    }
+
+    /* Certificates: dealt from one pile. */
+    .certificate-deck {
+      view-timeline: --deck;
+    }
+
+    .certificate {
+      animation: deal linear both;
+      animation-timeline: --deck;
+      animation-range: entry 10% cover 42%;
+    }
+  }
+}
+
+@keyframes drive {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes take-over {
+  from {
+    transform: translateX(-9rem);
+  }
+}
+
+/* Ahead of its line, to the right and out. */
+@keyframes hand-over {
+  to {
+    translate: 24vw;
+  }
+}
+
+@keyframes sink {
+  to {
+    transform: translateY(16svh);
+  }
+}
+
+@keyframes title-rise {
+  from {
+    transform: translateY(70%);
+    clip-path: inset(0 -5% 100%);
+  }
+  to {
+    clip-path: inset(-20% -5% -25%);
+  }
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 3% round var(--sheet));
+  }
+  to {
+    clip-path: inset(0 0% round var(--sheet));
+  }
+}
+
+@keyframes unfold-last {
+  from {
+    clip-path: inset(0 3% round var(--sheet) var(--sheet) 0 0);
+  }
+  to {
+    clip-path: inset(0 0% round var(--sheet) var(--sheet) 0 0);
+  }
+}
+
+@keyframes spread {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0.22;
+  }
+}
+
+@keyframes plot {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+@keyframes open-left {
+  from {
+    clip-path: inset(0 0 0 70% round 1.5rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0% round 1.5rem);
+  }
+}
+
+@keyframes open-right {
+  from {
+    clip-path: inset(0 70% 0 0 round 1.5rem);
+  }
+  to {
+    clip-path: inset(0 0% 0 0 round 1.5rem);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes drift-through {
+  from {
+    transform: translateY(-5%) scale(1.12);
+  }
+  to {
+    transform: translateY(5%) scale(1.12);
+  }
+}
+
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes step-up {
+  from {
+    transform: translateY(2.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes deal {
+  from {
+    transform: translateY(3rem) rotate(calc(3deg - var(--i) * 1.5deg));
+  }
+}
+
+@media (min-width: 1280px) {
+  @keyframes deal {
+    from {
+      transform: translate(calc(var(--i) * -92%), 2rem)
+        rotate(calc(4deg - var(--i) * 2.5deg));
+    }
+  }
+}
+
+@media (hover: hover) {
+  .glass-card:hover::before,
+  .glass-card:hover::after {
+    opacity: 1;
+  }
+
+  .glass-card.project-card:hover {
+    translate: 0 -0.4rem;
+    transform: perspective(70rem) rotateX(calc(var(--tilt-y, 0) * -3deg))
+      rotateY(calc(var(--tilt-x, 0) * 3deg));
+  }
+
+  .project-card:hover .project-image {
+    scale: 1.045;
+  }
+
+  .certificate:hover {
+    translate: 0 -0.3rem;
+    border-color: var(--accent-text);
+  }
+
+  .certificate:hover .certificate-zoom {
+    --glass-fill: var(--glass-violet-hover);
+  }
+
+  .skill:hover > :first-child {
+    translate: 0 -0.4rem;
+  }
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--field-line);
+  border-radius: 0.75rem;
+  background: var(--field);
+  /* Less vivid than the buttons, so the send button stands out. */
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1rem 1.4rem -1.2rem
+      color-mix(in srgb, var(--glass-shine) 45%, transparent);
+  color: var(--text);
+  padding: 0.8rem 1rem;
+  caret-color: var(--accent-text);
+  transition: box-shadow 0.3s;
+}
+
+/* The field in use lights up; the robot turns to it as well. */
+.field:focus-visible {
+  outline: 2px solid var(--field-lit);
+  outline-offset: 1px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 0 0 0.35rem color-mix(in srgb, var(--field-lit) 28%, transparent),
+    0 0 2.4rem color-mix(in srgb, var(--field-lit) 55%, transparent);
+}
+
+.field[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+@media (max-width: 1023px) {
+  .hero-portrait {
+    height: min(72%, 135vw);
+    left: 50%;
+    bottom: 6.5rem;
+  }
+
+  .hero {
+    --name: 15vw;
+    --robot: 1.9;
+  }
+
+  .hero::after {
+    height: 52%;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--bg) 95%, transparent) 62%,
+      var(--bg) 90%
+    );
+  }
+}
+
+/* The dark name needs the sweater fully faded where it sits on top of it. */
+@media (max-width: 1023px) {
+  [data-theme="light"] .hero::after {
+    height: 41%;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--bg) 86%, transparent) 32%,
+      var(--bg) 62%
+    );
+  }
+}
+
+/* Keeps the introduction and the name clear of the portrait on the narrowest
+   phones. */
+@media (max-width: 359px) {
+  .hero-portrait {
+    height: 54%;
+  }
+
+  .tracker-status {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero {
+    --name: 15.8vw;
+    --robot: 2.2;
+  }
+}
+
+@media (max-width: 359px) {
+  .hero {
+    --robot: 1.85;
+  }
+
+  .hero-actions {
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
