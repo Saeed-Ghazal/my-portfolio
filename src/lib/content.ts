@@ -254,7 +254,7 @@ export const certificates: Certificate[] = [
   },
 ];
 
-/** Shown to every visitor, at the owner's request. */
+/** Shown when a message could not be sent. The owner made it public. */
 export const contactEmail = "saeed.montaser.ai@gmail.com";
 
 export const socialLinks: SocialLink[] = [

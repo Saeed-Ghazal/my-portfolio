@@ -309,6 +309,11 @@
   bottom: calc(var(--robot-floor) - 7.2rem);
 }
 
+/* Takes up room only when Cloudflare asks the visitor for something. */
+.turnstile-slot:has(iframe) {
+  margin-bottom: 1.25rem;
+}
+
 /* Keeps the message under the form off the robot. */
 .contact-status {
   max-width: calc(100% - 9rem);

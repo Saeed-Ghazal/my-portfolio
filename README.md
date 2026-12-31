@@ -13,8 +13,8 @@ Open http://localhost:3000.
 
 ## Status
 
-First release: the public page. Content is in `src/lib/content.ts`. The admin dashboard and the contact form come later.
+First release: the public page. Content is in `src/lib/content.ts`. The contact form emails the owner. The admin dashboard comes later.
 
 ## Settings
 
-`NEXT_PUBLIC_SITE_URL` (optional) sets the public address used for search and share links. On Vercel the production domain is used when it is not set.
+Copy `.env.example` to `.env.local` and fill it in; the file explains each value. Without a Resend key the page works, but the contact form cannot send.

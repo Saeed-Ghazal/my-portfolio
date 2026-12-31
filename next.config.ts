@@ -4,14 +4,17 @@ const isDev = process.env.NODE_ENV === "development";
 
 // Inline scripts are allowed because the page is prerendered, so a nonce per
 // request is not possible. The robot's textures are read from blob: addresses.
+// Turnstile, the contact form's spam check, is Cloudflare's script and frame.
+const turnstile = "https://challenges.cloudflare.com";
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' ${turnstile}${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
   "connect-src 'self' blob:",
   "worker-src 'self' blob:",
+  `frame-src ${turnstile}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

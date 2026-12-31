@@ -99,7 +99,7 @@ Each certificate may show a title, issuer, issue date, expiry date, description,
 
 ### 3.8 Contact
 
-The first release shows the owner's email address and profile links in place of the form; see section 19.
+In the first release the form emails the owner and stores nothing; see section 19.
 
 - Required fields: name (max 100 characters), email (max 254), and message (max 5,000).
 - Also submits a Turnstile token, a honeypot field, and a client-generated submission ID.
@@ -574,7 +574,7 @@ Use Server Components by default. Add Client Components only for interaction.
 
 Complete, test, and review each phase before starting the next.
 
-**First release (approved by the owner on 2027-01-01):** the public page goes live after Phase 1, with its content in the code and without the contact form, which cannot send yet. The owner's email address and links to the profiles stand in its place. Phases 2 to 6 follow while the site is live; the form returns in Phase 5. Phase 7 then covers the production services, backups, and the full acceptance run.
+**First release (approved by the owner on 2027-01-01):** the public page goes live after Phase 1, with its content in the code. At the owner's request the contact form already works: steps 1 to 4 and 7 of section 9 (limits, honeypot, validation, Turnstile, Resend), where Resend's idempotency key stands in for the stored `submission_id`. Until the database exists nothing is stored, so a message that fails to send is lost after the visitor is told, and there is no rate limit per visitor: only Turnstile and Resend's daily quota hold abuse back. Phases 2 to 6 follow while the site is live; Phase 5 adds storage, rate limiting, and message management. Phase 7 then covers the production services, backups, and the full acceptance run.
 
 | Phase | Deliverables | Done when |
 |---|---|---|

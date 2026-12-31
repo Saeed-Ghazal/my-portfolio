@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import {
@@ -13,6 +13,7 @@ import {
 import { CertificateGallery } from "./certificate-gallery";
 import { CadDimension } from "./cad-dimension";
 import { ClosingRobot } from "./closing-robot";
+import { ContactForm } from "./contact-form";
 import { TrackerFrame } from "./face-tracker";
 import { HiddenLetter } from "./hidden-letter";
 import { ProjectRow } from "./project-row";
@@ -351,12 +352,7 @@ export function Certificates() {
   );
 }
 
-// The first release goes out without the contact form, which cannot send yet.
-// It is kept in contact-form.tsx and returns when messages are connected.
 export function Contact() {
-  const linkedIn = socialLinks.find((link) => link.platform === "linkedin");
-  const others = socialLinks.filter((link) => link !== linkedIn);
-
   return (
     <section
       id="contact"
@@ -365,84 +361,53 @@ export function Contact() {
     >
       {/* Around the robot, whose rings are placed with it below. */}
       <ScanField />
-      {/* The room below keeps the robot's antenna clear of the links. */}
-      <div
-        className={`${section} contact-grid grid items-center gap-10 lg:grid-cols-12 lg:gap-14 lg:pb-56`}
-      >
-        <div className="relative lg:col-span-6">
+      <div className={`${section} contact-grid grid gap-14 lg:grid-cols-12`}>
+        <div className="relative lg:col-span-5">
           <HiddenLetter where="contact" className="contact-letter" />
           <h2 id="contact-title" className="contact-title">
             Let’s talk
           </h2>
           <p className="mt-5 max-w-[42ch] text-lg leading-relaxed lg:text-xl">
-            Have a project, a role or a question? Send me an email, or find me
+            Have a project, a role or a question? Send me a message or find me
             here.
           </p>
+          {/* Four icons side by side on small screens, buttons beside the form. */}
+          <ul className="mt-8 grid max-w-md grid-cols-4 gap-2 lg:mt-9 lg:grid-cols-1 lg:gap-3 xl:grid-cols-2">
+            {socialLinks.map((link) => (
+              <li key={link.platform}>
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col items-center gap-2 text-sm font-semibold lg:flex-row lg:gap-3 lg:rounded-full lg:glass lg:py-3.5 lg:pr-5 lg:pl-6 lg:text-lg"
+                >
+                  <span className="grid place-items-center max-lg:size-14 rounded-full max-lg:glass lg:block">
+                    <SocialIcon platform={link.platform} />
+                  </span>
+                  <span className="underline-offset-4 max-lg:group-hover:underline lg:flex-1">
+                    {link.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="hidden size-5 transition-transform group-hover:translate-x-1 lg:block group-hover:-translate-y-1"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        {/* The ways to write to me first, then the other places. */}
-        <ul className="grid grid-cols-3 gap-3 lg:col-span-6 lg:gap-4">
-          <li className="col-span-3">
-            <a
-              href={`mailto:${contactEmail}`}
-              className="group flex items-center gap-4 rounded-3xl glass glass-violet px-5 py-4 font-semibold max-[359px]:gap-3 max-[359px]:px-4 sm:px-7 lg:py-5"
-            >
-              <Mail aria-hidden className="size-6 shrink-0" />
-              <span className="flex-1">
-                <span className="block text-lg sm:text-xl lg:text-2xl">
-                  Email me
-                </span>
-                <span className="block text-sm font-medium max-[359px]:text-xs sm:text-base">
-                  {contactEmail}
-                </span>
-              </span>
-              <ArrowUpRight
-                aria-hidden
-                className="size-6 shrink-0 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 max-[359px]:hidden"
-              />
-            </a>
-          </li>
-          {linkedIn && (
-            <li className="col-span-3">
-              <a
-                href={linkedIn.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-4 rounded-3xl glass px-5 py-4 text-lg font-semibold max-[359px]:gap-3 max-[359px]:px-4 max-[359px]:text-base sm:px-7 lg:py-5 lg:text-xl"
-              >
-                <SocialIcon platform={linkedIn.platform} />
-                <span className="flex-1">
-                  Message me on LinkedIn
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </span>
-                <ArrowUpRight
-                  aria-hidden
-                  className="size-6 shrink-0 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
-                />
-              </a>
-            </li>
-          )}
-          {others.map((link) => (
-            <li key={link.platform}>
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex h-full flex-col items-center gap-3 rounded-3xl glass px-2 py-5 text-sm font-semibold sm:text-lg lg:py-6"
-              >
-                <SocialIcon platform={link.platform} />
-                <span>
-                  {link.label}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="lg:col-span-7">
+          <ContactForm
+            email={contactEmail}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+          />
+        </div>
       </div>
       <div className="shell">
         <div className="closing">
           <ScanRings className="rings-closing" />
-          {/* The robot parks on the tall letters. */}
+          {/* The robot parks on the tall letters, beside the send button. */}
           <ClosingRobot />
           <p aria-hidden className="closing-name">
             <span>{profile.displayName.first}</span>{" "}

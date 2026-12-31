@@ -6,7 +6,7 @@ Read `SPEC.md` before making changes. It is the source of truth for scope, schem
 
 ## Current status
 
-Phase 1 (public UI) is built and approved. The owner approved a first release before Phase 2: the public page only, with links in place of the contact form (`contact-form.tsx` is kept for Phase 5). Content lives in `src/lib/content.ts`; the certificates are real (source files in `references/Certificates`, never committed). The public address comes from `src/lib/site.ts`, security headers from `next.config.ts`. There is no Supabase, admin, or email code yet. Update this section when the owner approves a phase.
+Phase 1 (public UI) is built and approved. The owner approved a first release before Phase 2: the public page, with a contact form that emails the owner through `/api/contact` (Turnstile, then Resend) and stores nothing until Phase 5. Content lives in `src/lib/content.ts`; the certificates are real (source files in `references/Certificates`, never committed). The public address comes from `src/lib/site.ts`, security headers from `next.config.ts`. There is no Supabase or admin code yet. Update this section when the owner approves a phase.
 
 ## Working rules
 
