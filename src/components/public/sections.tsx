@@ -1,8 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import {
   certificates,
+  contactEmail,
   profile,
   projects,
   skillGroups,
@@ -374,19 +375,39 @@ export function Contact() {
             Let’s talk
           </h2>
           <p className="mt-5 max-w-[42ch] text-lg leading-relaxed lg:text-xl">
-            Have a project, a role or a question? Send me a message on LinkedIn,
-            or find me here.
+            Have a project, a role or a question? Send me an email, or find me
+            here.
           </p>
         </div>
-        {/* The way to write to me first, then the other places. */}
+        {/* The ways to write to me first, then the other places. */}
         <ul className="grid grid-cols-3 gap-3 lg:col-span-6 lg:gap-4">
+          <li className="col-span-3">
+            <a
+              href={`mailto:${contactEmail}`}
+              className="group flex items-center gap-4 rounded-3xl glass glass-violet px-5 py-4 font-semibold max-[359px]:gap-3 max-[359px]:px-4 sm:px-7 lg:py-5"
+            >
+              <Mail aria-hidden className="size-6 shrink-0" />
+              <span className="flex-1">
+                <span className="block text-lg sm:text-xl lg:text-2xl">
+                  Email me
+                </span>
+                <span className="block text-sm font-medium max-[359px]:text-xs sm:text-base">
+                  {contactEmail}
+                </span>
+              </span>
+              <ArrowUpRight
+                aria-hidden
+                className="size-6 shrink-0 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 max-[359px]:hidden"
+              />
+            </a>
+          </li>
           {linkedIn && (
             <li className="col-span-3">
               <a
                 href={linkedIn.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-4 rounded-3xl glass glass-violet px-5 py-5 text-lg font-semibold max-[359px]:gap-3 max-[359px]:px-4 max-[359px]:text-base sm:px-7 sm:text-xl lg:py-7 lg:text-2xl"
+                className="group flex items-center gap-4 rounded-3xl glass px-5 py-4 text-lg font-semibold max-[359px]:gap-3 max-[359px]:px-4 max-[359px]:text-base sm:px-7 lg:py-5 lg:text-xl"
               >
                 <SocialIcon platform={linkedIn.platform} />
                 <span className="flex-1">
@@ -406,7 +427,7 @@ export function Contact() {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-full flex-col items-center gap-3 rounded-3xl glass px-2 py-5 text-sm font-semibold sm:text-lg lg:py-7"
+                className="group flex h-full flex-col items-center gap-3 rounded-3xl glass px-2 py-5 text-sm font-semibold sm:text-lg lg:py-6"
               >
                 <SocialIcon platform={link.platform} />
                 <span>

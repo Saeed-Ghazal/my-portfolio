@@ -254,6 +254,9 @@ export const certificates: Certificate[] = [
   },
 ];
 
+/** Shown to every visitor, at the owner's request. */
+export const contactEmail = "saeed.montaser.ai@gmail.com";
+
 export const socialLinks: SocialLink[] = [
   {
     platform: "github",
