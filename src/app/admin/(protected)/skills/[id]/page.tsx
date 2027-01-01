@@ -1,4 +1,4 @@
-import { DeleteButton } from "@/components/admin/delete-button";
+import { DeleteItem } from "@/components/admin/delete-item";
 import { EditorPage } from "@/components/admin/editor-page";
 import { SkillForm, type SkillValues } from "@/components/admin/skill-form";
 import { readItem, readList } from "@/lib/admin-data";
@@ -28,7 +28,7 @@ export default async function SkillPage({
         groups={[...new Set(all.map((row) => row.group_label))]}
       />
       {skill && (
-        <DeleteButton collection="skills" id={skill.id} name={skill.name} />
+        <DeleteItem collection="skills" id={skill.id} name={skill.name} />
       )}
     </EditorPage>
   );

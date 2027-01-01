@@ -393,6 +393,10 @@ If the design cannot guarantee `aal2`, stop and resolve it. Never substitute a s
 - Email failure never deletes or hides the stored message.
 - Provider acceptance is not guaranteed inbox delivery. Do not claim otherwise.
 - Never use in-memory rate-limit counters on Vercel.
+- Limits, the stored count and the message are written in one database function, `receive_message`; `record_email` notes the result of the email. The secret key's role may run these two and has no rights on any table.
+- An IPv6 visitor is counted by the /64 network, because one connection can use all of its addresses.
+- A reached limit answers 429, and the form says so. Every other refusal looks the same.
+- There is no retry for a failed notification: the message is in the dashboard.
 
 ### Email
 

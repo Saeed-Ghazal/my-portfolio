@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from "react";
-import type { SaveState } from "@/app/admin/(protected)/content-actions";
+import type { SaveState } from "@/lib/admin-action";
 import { SubmitButton } from "./fields";
 
 type Extras = { label: string; hint?: ReactNode; error?: string };

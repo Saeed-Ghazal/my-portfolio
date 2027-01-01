@@ -2,7 +2,7 @@ import {
   CertificateForm,
   type CertificateValues,
 } from "@/components/admin/certificate-form";
-import { DeleteButton } from "@/components/admin/delete-button";
+import { DeleteItem } from "@/components/admin/delete-item";
 import { EditorPage } from "@/components/admin/editor-page";
 import { readItem } from "@/lib/admin-data";
 
@@ -24,7 +24,7 @@ export default async function CertificatePage({
     >
       <CertificateForm certificate={certificate} />
       {certificate && (
-        <DeleteButton
+        <DeleteItem
           collection="certificates"
           id={certificate.id}
           name={certificate.title}

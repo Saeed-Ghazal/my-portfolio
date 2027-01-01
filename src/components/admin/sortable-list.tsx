@@ -13,11 +13,8 @@ import {
   useState,
   useTransition,
 } from "react";
-import {
-  saveOrder,
-  setVisible,
-  type SaveState,
-} from "@/app/admin/(protected)/content-actions";
+import { saveOrder, setVisible } from "@/app/admin/(protected)/content-actions";
+import type { SaveState } from "@/lib/admin-action";
 import type { Collection } from "@/lib/validation";
 
 export type ListItem = {

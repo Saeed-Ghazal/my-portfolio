@@ -1,21 +1,19 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import {
-  deleteItem,
-  type SaveState,
-} from "@/app/admin/(protected)/content-actions";
-import type { Collection } from "@/lib/validation";
+import type { SaveState } from "@/lib/admin-action";
 import { FormError } from "./fields";
 
 export function DeleteButton({
-  collection,
-  id,
   name,
+  remove,
+  alternative = "",
 }: {
-  collection: Collection;
-  id: string;
   name: string;
+  /** The action, which leaves the page when it worked. */
+  remove: () => Promise<SaveState>;
+  /** What to do instead, if there is something. */
+  alternative?: string;
 }) {
   const [asked, setAsked] = useState(false);
   const [state, setState] = useState<SaveState>({});
@@ -34,8 +32,7 @@ export function DeleteButton({
       ) : (
         <div className="grid gap-4">
           <p>
-            Delete “{name}” for good? This cannot be undone. To take it off the
-            site only, hide it instead.
+            Delete “{name}” for good? This cannot be undone. {alternative}
           </p>
           <div className="flex flex-wrap gap-3">
             <button
@@ -43,7 +40,7 @@ export function DeleteButton({
               aria-disabled={pending}
               onClick={() => {
                 if (pending) return;
-                start(async () => setState(await deleteItem(collection, id)));
+                start(async () => setState(await remove()));
               }}
               className="rounded-full border border-error px-6 py-3 font-semibold text-error aria-disabled:opacity-70"
             >

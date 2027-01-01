@@ -1,5 +1,8 @@
 import { checkContact, type ContactMessage } from "@/lib/contact";
 import { sendContactEmail } from "@/lib/email";
+import { visitorHash } from "@/lib/rate-limit";
+import { supabaseUrl } from "@/lib/supabase/config";
+import { recordEmail, storeMessage } from "@/lib/supabase/privileged";
 import { passedTurnstile } from "@/lib/turnstile";
 
 // A full message in any script, with the Turnstile token, fits well inside.
@@ -24,7 +27,10 @@ async function readFields(request: Request) {
     if (typeof data !== "object" || data === null) return null;
     const fields = data as Record<string, unknown>;
     const text = (key: string) =>
-      typeof fields[key] === "string" ? fields[key].trim() : "";
+      // The database cannot hold the NUL character.
+      typeof fields[key] === "string"
+        ? fields[key].replaceAll("\0", "").trim()
+        : "";
     return text;
   } catch {
     return null;
@@ -32,8 +38,9 @@ async function readFields(request: Request) {
 }
 
 /**
- * Receives the contact form and emails it to the owner. Nothing is stored:
- * storage and the limit per visitor come with the database.
+ * Receives the contact form: stores the message, then emails it to the owner.
+ * A stored message counts as sent, because the dashboard shows it even when its
+ * email fails.
  */
 export async function POST(request: Request) {
   const {
@@ -41,9 +48,13 @@ export async function POST(request: Request) {
     RESEND_API_KEY: apiKey,
     CONTACT_FROM_EMAIL: from,
     CONTACT_TO_EMAIL: to,
+    SUPABASE_SECRET_KEY: databaseKey,
+    RATE_LIMIT_SECRET: hashSecret,
   } = process.env;
-  if (!secret || !apiKey || !from || !to)
+  if (!secret || !apiKey || !from || !to || !supabaseUrl || !databaseKey)
     return refuse(503, "the settings in .env.example are missing");
+  if (!hashSecret || hashSecret.length < 32)
+    return refuse(503, "RATE_LIMIT_SECRET needs 32 characters or more");
 
   const text = await readFields(request);
   if (!text) return refuse(400, "unreadable or too large");
@@ -63,9 +74,29 @@ export async function POST(request: Request) {
   try {
     if (!(await passedTurnstile(text("token"), secret)))
       return refuse(403, "Turnstile");
-    await sendContactEmail(message, submissionId, { apiKey, from, to });
+    const answer = await storeMessage({
+      ...message,
+      submissionId,
+      visitor: visitorHash(request.headers, hashSecret),
+    });
+    if (answer === "limited") return refuse(429, "limit reached");
+    // It was stored before, and its email was tried then.
+    if (answer === "repeated") return Response.json({ ok: true });
   } catch (error) {
     return refuse(502, error instanceof Error ? error.message : "unknown");
+  }
+
+  const email = await sendContactEmail(message, submissionId, {
+    apiKey,
+    from,
+    to,
+  });
+  if ("errorCode" in email)
+    console.error(`The email about a message failed: ${email.errorCode}`);
+  try {
+    await recordEmail(submissionId, email);
+  } catch (error) {
+    console.error("The email's result was not noted:", error);
   }
   return Response.json({ ok: true });
 }

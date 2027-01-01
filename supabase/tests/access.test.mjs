@@ -343,3 +343,108 @@ test("a site has one link, other sites have any number", async () => {
   await assert.rejects(as(admin, add("github")), { code: "23505" });
   await assert.rejects(as(admin, add("x", "x")), { code: "23505" });
 });
+
+const server = { role: "service_role", claims: null };
+const visitorHash = (digit) => `repeat('${digit}', 64)`;
+const submission = (number) =>
+  `22222222-2222-4222-8222-${String(number).padStart(12, "0")}`;
+const receive = (number, visitor = visitorHash("a")) =>
+  `select public.receive_message('${submission(number)}', 'Visitor', 'visitor@example.com', 'Hello', ${visitor}) as answer`;
+
+/** Several messages in one transaction, which is undone at the end. */
+async function receiving(work) {
+  await db.exec("begin");
+  try {
+    await db.exec("delete from public.contact_rate_limits");
+    await work({
+      send: async (...message) => {
+        await db.exec("set local role service_role");
+        const { rows } = await db.query(receive(...message));
+        await db.exec("reset role");
+        return rows[0].answer;
+      },
+      query: async (sql) => (await db.query(sql)).rows,
+    });
+  } finally {
+    await db.exec("rollback");
+  }
+}
+
+test("only the server stores messages, and it can do nothing else", async () => {
+  for (const user of [...Object.values(outsiders), admin])
+    for (const sql of [
+      receive(1),
+      `select public.record_email('${submission(1)}', 'sent', null, null)`,
+    ])
+      await assert.rejects(as(user, sql), denied, sql);
+  for (const table of ["messages", "admins", "contact_rate_limits", "profile"])
+    for (const sql of [
+      `select * from public.${table}`,
+      `delete from public.${table}`,
+    ])
+      await assert.rejects(as(server, sql), denied, sql);
+});
+
+test("a message is stored once", () =>
+  receiving(async ({ send, query }) => {
+    assert.equal(await send(1), "stored");
+    assert.equal(await send(1), "repeated");
+    const rows = await query(
+      `select name, body, is_read, email_status from public.messages where submission_id = '${submission(1)}'`,
+    );
+    assert.deepEqual(rows, [
+      {
+        name: "Visitor",
+        body: "Hello",
+        is_read: false,
+        email_status: "pending",
+      },
+    ]);
+  }));
+
+test("a visitor sends 5 messages an hour", () =>
+  receiving(async ({ send, query }) => {
+    for (let i = 1; i <= 5; i += 1) assert.equal(await send(i), "stored");
+    assert.equal(await send(6), "limited");
+    // Trying the same message again is no new message.
+    assert.equal(await send(5), "repeated");
+    assert.equal(await send(7, visitorHash("b")), "stored");
+    await query(
+      "update public.contact_rate_limits set window_start = window_start - interval '61 minutes'",
+    );
+    assert.equal(await send(8), "stored");
+  }));
+
+test("the site takes 50 messages a day, and forgets older counts", () =>
+  receiving(async ({ send, query }) => {
+    await query(
+      "insert into public.contact_rate_limits select md5(n::text), now() - interval '5 hours', 1 from generate_series(1, 49) n",
+    );
+    assert.equal(await send(1), "stored");
+    assert.equal(await send(2, visitorHash("b")), "limited");
+    await query(
+      "update public.contact_rate_limits set window_start = window_start - interval '20 hours'",
+    );
+    assert.equal(await send(3, visitorHash("b")), "stored");
+    const [{ count }] = await query(
+      "select count(*)::int from public.contact_rate_limits",
+    );
+    // The two stored here. The 49 older ones are gone.
+    assert.equal(count, 2);
+  }));
+
+test("a visitor's address is refused, only its hash is taken", () =>
+  assert.rejects(as(server, receive(1, "'203.0.113.7'")), { code: "22023" }));
+
+test("the result of an email is noted once", () =>
+  receiving(async ({ send, query }) => {
+    await send(1);
+    for (const result of ["'failed', null, 'resend_500'", "'sent', 'x', null"])
+      await query(`select public.record_email('${submission(1)}', ${result})`);
+    const rows = await query(
+      `select email_status, email_error_code from public.messages where submission_id = '${submission(1)}'`,
+    );
+    assert.deepEqual(rows, [
+      { email_status: "failed", email_error_code: "resend_500" },
+    ]);
+  }));

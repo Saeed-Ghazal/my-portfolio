@@ -7,7 +7,7 @@ import {
   useRef,
   type FormEvent,
 } from "react";
-import type { SaveState } from "@/app/admin/(protected)/content-actions";
+import type { SaveState } from "@/lib/admin-action";
 
 /**
  * Sends a form and keeps what was typed: React empties a form that is sent

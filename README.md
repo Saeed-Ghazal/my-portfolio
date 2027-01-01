@@ -13,11 +13,11 @@ Open http://localhost:3000.
 
 ## Status
 
-First release: the public page. Its content comes from Supabase when that is set up, and otherwise from the built-in copy in `src/lib/content.ts`. The contact form emails the owner. The admin dashboard comes later.
+First release: the public page. Its content comes from Supabase when that is set up, and otherwise from the built-in copy in `src/lib/content.ts`. The contact form stores each message and emails it to the owner. The content and the messages are managed at `/admin`.
 
 ## Settings
 
-Copy `.env.example` to `.env.local` and fill it in; the file explains each value. Without a Resend key the page works, but the contact form cannot send.
+Copy `.env.example` to `.env.local` and fill it in; the file explains each value. Without the database, its secret key, the rate limit secret, Turnstile and Resend the page works, but the contact form cannot send.
 
 ## Database
 
@@ -27,7 +27,7 @@ On an empty Supabase project, run the files in `supabase/migrations`, then `supa
 
 It is at `/admin`, and needs the two Supabase settings.
 
-It edits the profile, projects, certificates, skills and links. What is saved appears on the site at once. An image that is replaced or deleted is gone for good, so keep the originals.
+It shows the messages from the contact form, and edits the profile, projects, certificates, skills and links. What is saved appears on the site at once. An image that is replaced or deleted is gone for good, so keep the originals.
 
 **Create the administrator, once per Supabase project:**
 

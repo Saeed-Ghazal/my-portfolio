@@ -1,4 +1,4 @@
-import { DeleteButton } from "@/components/admin/delete-button";
+import { DeleteItem } from "@/components/admin/delete-item";
 import { EditorPage } from "@/components/admin/editor-page";
 import {
   SocialLinkForm,
@@ -36,11 +36,7 @@ export default async function SocialLinkPage({
     >
       <SocialLinkForm link={link} free={free} />
       {link && (
-        <DeleteButton
-          collection="social_links"
-          id={link.id}
-          name={link.label}
-        />
+        <DeleteItem collection="social_links" id={link.id} name={link.label} />
       )}
     </EditorPage>
   );

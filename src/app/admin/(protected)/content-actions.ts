@@ -1,9 +1,15 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { redirect, unstable_rethrow } from "next/navigation";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import {
+  asAdmin,
+  GONE,
+  UNAVAILABLE,
+  type Admin,
+  type SaveState,
+} from "@/lib/admin-action";
 import { CONTENT_TAG } from "@/lib/site-content";
 import { discardImage, storeImage, type Folder } from "@/lib/storage";
 import {
@@ -17,20 +23,8 @@ import {
   type Collection,
 } from "@/lib/validation";
 
-export type SaveState = {
-  /** Shown beside the save button. */
-  error?: string;
-  /** Shown beside each field, by its name. */
-  errors?: Record<string, string>;
-  saved?: string;
-};
-
-type Admin = Awaited<ReturnType<typeof requireAdmin>>;
 type Values = Record<string, unknown>;
 
-const UNAVAILABLE =
-  "The database could not be reached. Nothing was saved. Please try again in a few minutes.";
-const GONE = "This is no longer there. Go back to the list.";
 const LIVE = "Saved. The site shows it now.";
 const DRAFT = "Saved. It is hidden from the site.";
 
@@ -52,21 +46,6 @@ const collections = {
   },
   social_links: { visible: "is_active", image: null, page: "/admin/social" },
 } as const;
-
-/** Every action below runs its work through this check. */
-async function asAdmin(
-  work: (admin: Admin) => Promise<SaveState>,
-): Promise<SaveState> {
-  let admin: Admin;
-  try {
-    admin = await requireAdmin();
-  } catch (error) {
-    // The redirect to the sign-in.
-    unstable_rethrow(error);
-    return { error: UNAVAILABLE };
-  }
-  return work(admin);
-}
 
 /** What the database refused, in words. */
 function explain(error: { code?: string; message: string }): SaveState {

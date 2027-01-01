@@ -19,7 +19,7 @@ const inputs = [
   },
 ] as const;
 
-type Status = "idle" | "sending" | "sent" | "failed";
+type Status = "idle" | "sending" | "sent" | "failed" | "limited";
 
 function readForm(form: HTMLFormElement) {
   const data = new FormData(form);
@@ -32,7 +32,7 @@ function readForm(form: HTMLFormElement) {
   };
 }
 
-/** Sends the message through /api/contact, which emails it to the owner. */
+/** Sends the message through /api/contact, which keeps it for the owner. */
 export function ContactForm({
   email,
   siteKey,
@@ -71,7 +71,7 @@ export function ContactForm({
 
     setStatus("sending");
     submissionId.current ||= crypto.randomUUID();
-    let sent = false;
+    let result: Status = "failed";
     try {
       const token = await check.current?.takeToken();
       if (token) {
@@ -84,17 +84,18 @@ export function ContactForm({
             submissionId: submissionId.current,
           }),
         });
-        sent = response.ok;
+        if (response.ok) result = "sent";
+        else if (response.status === 429) result = "limited";
       }
     } catch {
       // Offline, for example. The form says that the message was not sent.
     }
     check.current?.renew();
-    if (sent) {
+    if (result === "sent") {
       form.reset();
       submissionId.current = "";
     }
-    setStatus(sent ? "sent" : "failed");
+    setStatus(result);
   }
 
   // A shown error goes away as soon as its field is corrected.
@@ -176,6 +177,13 @@ export function ContactForm({
           {status === "sent" && (
             <p className="max-w-prose font-medium">
               Thank you. Your message was sent.
+            </p>
+          )}
+          {status === "limited" && (
+            <p className="max-w-prose">
+              Too many messages were sent, so this one was not. Please try again
+              later, or write to{" "}
+              <span className="font-semibold break-words">{email}</span>.
             </p>
           )}
           {status === "failed" && (

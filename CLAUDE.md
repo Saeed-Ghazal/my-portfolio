@@ -12,6 +12,8 @@ Phase 2 (database) is built on the Supabase project `portfolio-test` and approve
 
 Phase 4 (content management) is built and approved. It was tested against a local imitation of Supabase, and the owner uses it on `portfolio-test`. The migrations `set_order` and `more_social_links` were run there by hand too. `src/app/admin/(protected)/content-actions.ts` holds every change to the content, `src/lib/validation.ts` what the forms may save, `src/lib/storage.ts` the uploads.
 
+Phase 5 (contact messages) is built and approved. The abuse tests ran against the local imitation; on `portfolio-test`, where the migration `contact_messages` was run by hand, the owner sent a message that was stored and arrived by email. It needs `SUPABASE_SECRET_KEY` and `RATE_LIMIT_SECRET` wherever the site runs: without them `/api/contact` refuses every message, so set them in Vercel before this code goes live. `src/lib/supabase/privileged.ts` is the only file that uses the secret key. `src/app/admin/(protected)/message-actions.ts` holds what the admin can do with messages.
+
 Update this section when the owner approves a phase.
 
 ## Working rules

@@ -1,4 +1,4 @@
-import { DeleteButton } from "@/components/admin/delete-button";
+import { DeleteItem } from "@/components/admin/delete-item";
 import { EditorPage } from "@/components/admin/editor-page";
 import {
   ProjectForm,
@@ -24,7 +24,7 @@ export default async function ProjectPage({
     >
       <ProjectForm project={project} />
       {project && (
-        <DeleteButton
+        <DeleteItem
           collection="projects"
           id={project.id}
           name={project.title}
