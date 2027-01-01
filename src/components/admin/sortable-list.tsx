@@ -3,7 +3,7 @@
 import { move } from "@dnd-kit/helpers";
 import { DragDropProvider } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
-import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -13,9 +13,14 @@ import {
   useState,
   useTransition,
 } from "react";
-import { saveOrder, setVisible } from "@/app/admin/(protected)/content-actions";
+import {
+  deleteItem,
+  saveOrder,
+  setVisible,
+} from "@/app/admin/(protected)/content-actions";
 import type { SaveState } from "@/lib/admin-action";
 import type { Collection } from "@/lib/validation";
+import { DeleteQuestion } from "./delete-button";
 
 export type ListItem = {
   id: string;
@@ -45,6 +50,7 @@ export function SortableList({
   const [state, setState] = useState<SaveState>({});
   const [pending, start] = useTransition();
   const list = useRef<HTMLUListElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
   const moved = useRef<{ id: string; direction: Direction } | null>(null);
 
   function save(next: ListItem[]) {
@@ -83,7 +89,9 @@ export function SortableList({
   return (
     <>
       <p
+        ref={status}
         role="status"
+        tabIndex={-1}
         className={`mt-6 min-h-6 font-medium ${!pending && state.error ? "text-error" : "text-muted"}`}
       >
         {message}
@@ -103,6 +111,14 @@ export function SortableList({
               href={`${page}/${item.id}`}
               onStep={(direction) => step(index, direction)}
               onVisible={(visible) => setVisible(collection, item.id, visible)}
+              onDelete={async () => {
+                const result = await deleteItem(collection, item.id);
+                if (result.error) return result;
+                setState(result);
+                // The row takes its buttons with it, and so the focus.
+                status.current?.focus({ preventScroll: true });
+                return {};
+              }}
               onDone={setState}
             />
           ))}
@@ -122,6 +138,7 @@ function Row({
   href,
   onStep,
   onVisible,
+  onDelete,
   onDone,
 }: {
   item: ListItem;
@@ -130,11 +147,14 @@ function Row({
   href: string;
   onStep: (direction: Direction) => void;
   onVisible: (visible: boolean) => Promise<SaveState>;
+  onDelete: () => Promise<SaveState>;
   onDone: (state: SaveState) => void;
 }) {
   const { ref, handleRef, isDragging } = useSortable({ id: item.id, index });
   const [visible, showVisible] = useOptimistic(item.visible);
   const [, start] = useTransition();
+  const [asked, setAsked] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
 
   return (
     <li
@@ -205,7 +225,30 @@ function Row({
         >
           <ArrowDown aria-hidden className="size-5" />
         </button>
+        <button
+          ref={deleteButton}
+          type="button"
+          aria-label={`Delete ${item.title}`}
+          aria-expanded={asked}
+          onClick={() => setAsked(!asked)}
+          className={`${iconButton} hover:text-error!`}
+        >
+          <Trash2 aria-hidden className="size-5" />
+        </button>
       </div>
+      {asked && (
+        <div className="w-full border-t border-line px-2 pt-4 pb-2">
+          <DeleteQuestion
+            name={item.title}
+            remove={onDelete}
+            alternative="To take it off the site only, untick “On the site” instead."
+            onKeep={() => {
+              setAsked(false);
+              deleteButton.current?.focus();
+            }}
+          />
+        </div>
+      )}
     </li>
   );
 }

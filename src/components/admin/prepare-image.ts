@@ -6,7 +6,6 @@ export type PreparedImage = {
   url: string;
   width: number;
   height: number;
-  hasTransparency: boolean;
   /** Its strongest color, for the light on a card's edge. */
   color: string;
 };
@@ -39,7 +38,6 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
     url: URL.createObjectURL(image),
     width: canvas.width,
     height: canvas.height,
-    hasTransparency,
     color,
   };
 }

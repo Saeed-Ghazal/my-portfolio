@@ -64,7 +64,7 @@ A single page at `/` with a navigation menu and anchored sections. Content is lo
 ### 3.2 Hero
 
 - Full name, professional title, and short introduction (`short_intro`).
-- Avatar, if configured.
+- The portrait. It is part of the code (`src/images`), in sizes made ahead, so that no visitor waits for one to be made.
 - Call-to-action that scrolls to Projects or Contact.
 
 ### 3.3 About
@@ -151,7 +151,6 @@ Show these admin-only counts, clearly labelled as content counts and not visitor
 ### 4.3 Profile
 
 - Edit name, title, short introduction, and biography.
-- Upload or replace the avatar.
 - Preview before saving where practical.
 
 ### 4.4 Projects
@@ -219,7 +218,7 @@ PostgreSQL through Supabase. Primary keys are UUIDs unless noted. Store file pat
 | `short_intro_accents`, `statement_accents` | TEXT[] | Words of those texts that are set in color |
 | `statement` | TEXT | Required, max 400; the large text in About |
 | `contact_email` | TEXT | Required; public, shown when a message could not be sent |
-| `avatar_path` | TEXT | Nullable; the built-in portrait is used without it |
+| `avatar_path` | TEXT | Not used since the portrait is part of the code |
 | `updated_at` | TIMESTAMPTZ | Updated on change |
 
 ### 6.2 `projects`
@@ -409,7 +408,7 @@ If the design cannot guarantee `aal2`, stop and resolve it. Never substitute a s
 
 ## 10. File Storage
 
-Use one public bucket, `portfolio-public`, for the avatar, project images, and certificate files.
+Use one public bucket, `portfolio-public`, for project images and certificate files.
 
 - Images: JPEG, PNG, or WebP. Documents: PDF, certificates only. No SVG.
 - Maximum 4 MB per file. Set size and MIME limits on the bucket too.

@@ -64,7 +64,6 @@ export type Profile = {
   bio: string;
   /** Shown when a message could not be sent. The owner made it public. */
   contactEmail: string;
-  portrait: string;
 };
 
 export type SiteContent = {
@@ -92,7 +91,6 @@ const profile: Profile = {
   statementAccents: ["intelligent systems", "3D designs", "working projects"],
   bio: "My projects run from computer vision to competition robots. They bring together the parts I enjoy most: the model, the control code, the electronics and the 3D design that holds it all.",
   contactEmail: "saeed.montaser.ai@gmail.com",
-  portrait: "/images/saeed-portrait.webp",
 };
 
 const projects: Project[] = [

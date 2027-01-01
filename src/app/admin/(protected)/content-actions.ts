@@ -199,29 +199,19 @@ export async function saveProfile(
   _: SaveState,
   form: FormData,
 ): Promise<SaveState> {
-  return asAdmin(async (admin) => {
+  return asAdmin(async ({ supabase }) => {
     const { values, invalid } = check(profileSchema, form);
     if (invalid) return invalid;
-    const { supabase } = admin;
+    // The table holds a single row.
     const { data, error } = await supabase
       .from("profile")
-      .select("id, avatar_path")
-      .single();
+      .update(values)
+      .eq("singleton", true)
+      .select("id");
     if (error) return explain(error);
-
-    const problem = await saveWithImage(
-      admin,
-      {
-        folder: "profile",
-        image: chosenImage(form),
-        column: "avatar_path",
-        oldPath: data.avatar_path,
-        values,
-      },
-      (row) =>
-        supabase.from("profile").update(row).eq("id", data.id).select("id"),
-    );
-    return problem ?? { saved: LIVE };
+    if (!data.length) return { error: GONE };
+    updateTag(CONTENT_TAG);
+    return { saved: LIVE };
   });
 }
 
@@ -335,6 +325,8 @@ export async function saveOrder(
 export async function deleteItem(
   collection: Collection,
   id: string,
+  /** From the item's own page, which is gone with it. */
+  toList = false,
 ): Promise<SaveState> {
   return asAdmin(async ({ supabase }) => {
     const list = collectionSchema.parse(collection);
@@ -347,6 +339,7 @@ export async function deleteItem(
     if (error) return explain(error);
     updateTag(CONTENT_TAG);
     if (image) await discardImage(supabase, data[0]?.[image]);
-    redirect(page);
+    if (toList) redirect(page);
+    return { saved: "Deleted. The site no longer has it." };
   });
 }

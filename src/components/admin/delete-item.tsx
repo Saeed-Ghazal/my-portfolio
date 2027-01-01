@@ -15,7 +15,7 @@ export function DeleteItem({
   return (
     <DeleteButton
       name={name}
-      remove={deleteItem.bind(null, collection, id)}
+      remove={deleteItem.bind(null, collection, id, true)}
       alternative="To take it off the site only, hide it instead."
     />
   );

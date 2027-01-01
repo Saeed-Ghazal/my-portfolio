@@ -10,7 +10,7 @@
 begin;
 
 insert into public.profile
-  (full_name, professional_title, short_intro, short_intro_accents, statement, statement_accents, bio, contact_email, avatar_path)
+  (full_name, professional_title, short_intro, short_intro_accents, statement, statement_accents, bio, contact_email)
 values
   (
     'Saeed Abdelwahab',
@@ -20,8 +20,7 @@ values
     'I develop intelligent systems and 3D designs, combining creativity and technology to turn ideas into working projects.',
     array['intelligent systems', '3D designs', 'working projects'],
     'My projects run from computer vision to competition robots. They bring together the parts I enjoy most: the model, the control code, the electronics and the 3D design that holds it all.',
-    'saeed.montaser.ai@gmail.com',
-    '/images/saeed-portrait.webp'
+    'saeed.montaser.ai@gmail.com'
   );
 
 insert into public.projects

@@ -54,7 +54,7 @@ async function readContent(): Promise<SiteContent> {
     await Promise.all([
       read<ProfileRow>(
         "profile",
-        "full_name,professional_title,short_intro,short_intro_accents,statement,statement_accents,bio,contact_email,avatar_path",
+        "full_name,professional_title,short_intro,short_intro_accents,statement,statement_accents,bio,contact_email",
       ),
       read<ProjectRow>(
         "projects",
@@ -85,9 +85,6 @@ async function readContent(): Promise<SiteContent> {
       statementAccents: profile.statement_accents,
       bio: profile.bio,
       contactEmail: profile.contact_email,
-      portrait: profile.avatar_path
-        ? fileUrl(profile.avatar_path)
-        : snapshot.profile.portrait,
     },
     projects: projects.map(toProject),
     certificates: certificates.map(toCertificate),
@@ -133,7 +130,6 @@ type ProfileRow = {
   statement_accents: string[];
   bio: string;
   contact_email: string;
-  avatar_path: string | null;
 };
 
 type ProjectRow = {

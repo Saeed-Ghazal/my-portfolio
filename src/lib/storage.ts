@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BUCKET, isUploaded, MAX_FILE_BYTES } from "./files";
 
-export type Folder = "profile" | "projects" | "certificates" | "skills";
+export type Folder = "projects" | "certificates" | "skills";
 
 /** Recognizes an image by its first bytes: names and types can be made up. */
 function imageType(bytes: Uint8Array) {

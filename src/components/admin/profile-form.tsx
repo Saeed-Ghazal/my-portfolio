@@ -1,14 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { saveProfile } from "@/app/admin/(protected)/content-actions";
-import { TrackerFrame } from "@/components/public/face-tracker";
 import { splitTinted } from "@/components/public/tinted";
 import { limits } from "@/lib/validation";
 import { SaveBar, TextArea, TextField } from "./form-fields";
-import { addImage, ImageField } from "./image-field";
-import type { PreparedImage } from "./prepare-image";
 import { useSave } from "./use-save";
 
 export type ProfileValues = {
@@ -22,17 +18,8 @@ export type ProfileValues = {
   contact_email: string;
 };
 
-export function ProfileForm({
-  profile,
-  portrait,
-}: {
-  profile: ProfileValues;
-  portrait: string;
-}) {
-  const [image, setImage] = useState<PreparedImage | null>(null);
-  const { state, errors, pending, formProps } = useSave(saveProfile, (form) =>
-    addImage(form, image),
-  );
+export function ProfileForm({ profile }: { profile: ProfileValues }) {
+  const { state, errors, pending, formProps } = useSave(saveProfile);
 
   return (
     <form {...formProps} className="mt-8 grid max-w-2xl gap-6">
@@ -85,41 +72,6 @@ export function ProfileForm({
         hint="Visitors see it when a message could not be sent."
         error={errors.contact_email}
       />
-      <div className="grid gap-6 sm:grid-cols-[13rem_1fr]">
-        <figure>
-          {/* The same shape as the portrait's place at the top of the page. */}
-          <div className="relative aspect-[900/952] rounded-2xl border border-line">
-            <Image
-              src={image?.url ?? portrait}
-              alt="Your photo"
-              fill
-              sizes="13rem"
-              className="object-contain object-bottom"
-            />
-            <div
-              aria-hidden
-              className="absolute top-[28%] left-[52%] aspect-[1/1.1] w-[41%] -translate-1/2 text-accent-text"
-            >
-              <TrackerFrame />
-            </div>
-          </div>
-          <figcaption className="mt-2 text-muted">
-            Your face belongs inside the frame.
-          </figcaption>
-        </figure>
-        <ImageField
-          key={portrait}
-          label="Replace your photo"
-          hint={
-            image && !image.hasTransparency
-              ? "This photo still has its background, which will show as a box. Cut yourself out first."
-              : "A PNG or WebP of you with the background removed, about 900 × 952 pixels."
-          }
-          error={errors.image}
-          image={image}
-          onChange={setImage}
-        />
-      </div>
       <SaveBar state={state} pending={pending} />
     </form>
   );

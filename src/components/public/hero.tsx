@@ -1,5 +1,6 @@
 import { ArrowDown } from "lucide-react";
-import Image from "next/image";
+import portraitLarge from "@/images/portrait-900.webp";
+import portraitSmall from "@/images/portrait-640.webp";
 import { splitName, type Profile } from "@/lib/content";
 import { FaceTracker } from "./face-tracker";
 import { HiddenLetter } from "./hidden-letter";
@@ -16,13 +17,18 @@ export function Hero({ profile }: { profile: Profile }) {
     <HeroStage>
       <div className="hero-portrait">
         <div className="hero-portrait-layer">
-          <Image
-            src={profile.portrait}
+          {/* Both sizes ship with the site. next/image would make them on a
+              visitor's request, and the first visitor would wait for it. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={portraitLarge.src}
+            srcSet={`${portraitSmall.src} 640w, ${portraitLarge.src} 900w`}
+            sizes="(min-width: 1024px) min(78vh, 51rem), min(68vh, 128vw)"
+            width={portraitLarge.width}
+            height={portraitLarge.height}
             alt={`Portrait of ${profile.fullName}`}
-            fill
-            preload
-            sizes="(min-width: 1024px) 57vw, 130vw"
-            className="object-contain object-bottom"
+            fetchPriority="high"
+            className="absolute inset-0 size-full object-contain object-bottom"
           />
           <PortraitLight />
           <FaceTracker />
