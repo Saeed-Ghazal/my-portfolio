@@ -136,7 +136,7 @@ export function SiteHeader({ name }: { name: string }) {
           href="#top"
           className="py-1.5 leading-tight font-bold tracking-tight"
         >
-          <span className="block text-xl xl:text-2xl">{name}</span>
+          <span className="block font-display text-xl xl:text-2xl">{name}</span>
           {/* Small screens have no visible links to mark, so the section is
             named here. */}
           {currentLabel && (

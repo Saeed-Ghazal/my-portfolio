@@ -141,7 +141,7 @@
   /* Keeps the letters' lower parts inside the painted box. */
   padding-bottom: 0.08em;
   font-size: clamp(4rem, 7.6vw, 8rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.03em;
   color: transparent;
@@ -255,7 +255,7 @@
 /* The page closes the way it opens: the name, with the robot standing on it
    and the scan spreading from its wheels. The letters rest on the footer. */
 .closing {
-  --closing-name: 18.1cqw;
+  --closing-name: 18cqw;
   /* Just above the tall letters, so they cover nothing of the robot: its front
      wheels come a little below its place. */
   --wheel-room: 1.75rem;
@@ -270,7 +270,7 @@
   position: relative;
   z-index: 1;
   font-size: var(--closing-name);
-  font-weight: 800;
+  font-weight: 700;
   /* The height of the tall letters, without the room for descenders. */
   line-height: 0.74;
   letter-spacing: -0.02em;
@@ -321,7 +321,7 @@
 
 @media (min-width: 1024px) {
   .closing {
-    --closing-name: 11.68cqw;
+    --closing-name: 11.5cqw;
     --wheel-room: 2.5rem;
   }
 
@@ -409,6 +409,7 @@
   --color-accent-text: var(--accent-text);
   --color-error: var(--error);
   --font-sans: var(--font-host-grotesk);
+  --font-display: var(--font-chakra-petch);
 }
 
 html {
@@ -452,6 +453,18 @@ h3 {
 
 /* Avoids a single word on the last line. In the base layer, so a paragraph can
    still ask for something else. */
+/* The name and the titles. All other text keeps the softer, easier face. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  .closing-name,
+  .letter-slot,
+  .letter-tile {
+    font-family: var(--font-display);
+  }
+}
+
 @layer base {
   p {
     text-wrap: pretty;
@@ -844,7 +857,7 @@ main > section {
 
 .hero-name {
   font-size: var(--name);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 0.88;
   letter-spacing: -0.02em;
 }
@@ -1076,7 +1089,7 @@ main > section {
   border: 1px dashed color-mix(in srgb, var(--text) 45%, transparent);
   border-radius: 0.6rem;
   font-size: calc(var(--slot, 2.75rem) * 0.5);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 

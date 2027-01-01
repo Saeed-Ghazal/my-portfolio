@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Host_Grotesk } from "next/font/google";
+import { Chakra_Petch, Host_Grotesk } from "next/font/google";
 import { profile } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const hostGrotesk = Host_Grotesk({
   variable: "--font-host-grotesk",
+  subsets: ["latin"],
+});
+
+// For the name and the titles. Its cut corners go with the robot.
+const chakraPetch = Chakra_Petch({
+  variable: "--font-chakra-petch",
+  weight: ["600", "700"],
   subsets: ["latin"],
 });
 
@@ -36,7 +43,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${hostGrotesk.variable} antialiased`}
+      className={`${hostGrotesk.variable} ${chakraPetch.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
