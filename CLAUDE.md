@@ -14,6 +14,8 @@ Phase 4 (content management) is built and approved. It was tested against a loca
 
 Phase 5 (contact messages) is built and approved. The abuse tests ran against the local imitation; on `portfolio-test`, where the migration `contact_messages` was run by hand, the owner sent a message that was stored and arrived by email. It needs `SUPABASE_SECRET_KEY` and `RATE_LIMIT_SECRET` wherever the site runs: without them `/api/contact` refuses every message, so set them in Vercel before this code goes live. `src/lib/supabase/privileged.ts` is the only file that uses the secret key. `src/app/admin/(protected)/message-actions.ts` holds what the admin can do with messages.
 
+Phase 6 (review) is done and approved. On 2027-01-02 every admin action and page refused visitors, a password alone, other users, ended sessions and forged tokens; `portfolio-test` refused the same from outside; axe found no accessibility problem on any page. `npm run backup` and `npm run restore:files` copy and restore everything the dashboard manages; the owner's backup of `portfolio-test` was restored into an empty local copy and was identical. `scripts/admin-session.mjs` holds the sign-in that the scripts share. The sign-in page has no Turnstile on purpose: see section 8 of SPEC.md.
+
 Update this section when the owner approves a phase.
 
 ## Working rules

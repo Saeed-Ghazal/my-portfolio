@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test:db": "node --test supabase/tests/",
-    "check:admin": "node --env-file=.env.local scripts/check-admin-access.mjs"
+    "check:admin": "node --env-file=.env.local scripts/check-admin-access.mjs",
+    "backup": "node --env-file=.env.local scripts/backup.mjs",
+    "restore:files": "node --env-file=.env.local scripts/restore-files.mjs"
   },
   "dependencies": {
     "@dnd-kit/helpers": "^0.5.4",

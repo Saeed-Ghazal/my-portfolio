@@ -55,3 +55,25 @@ where user_id in (select user_id from public.admins);
 ```
 
 Protect the Supabase account itself with a second factor too: whoever controls it controls the dashboard.
+
+## Backup
+
+Supabase's free plan makes no backups. Make one before every larger change, and once a month:
+
+```bash
+npm run backup
+```
+
+It asks for the admin's sign-in and writes a new folder to `my-portfolio-backups` in your user folder. It holds the content, the messages and the uploaded images. Messages are private: never put a backup in this repository or in a shared place. Keep a second copy on another disk.
+
+**Restore**, into the same project or an empty one:
+
+1. In an empty project, run the files in `supabase/migrations` in the SQL Editor, in order, and create the administrator as above. Leave out `supabase/seed.sql`.
+2. In the SQL Editor, run `restore.sql` from the backup's folder. It replaces all content and messages.
+3. With the project's two public values in `.env.local`, put the images back:
+
+   ```bash
+   npm run restore:files -- "C:\path\to\the\backup"
+   ```
+
+The site shows the restored content within five minutes.

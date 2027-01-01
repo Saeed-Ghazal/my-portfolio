@@ -363,6 +363,7 @@ Enable RLS on every application table.
 6. Never store tokens in custom local storage. The session is in `httpOnly` cookies that are sent to `/admin` only, and it ends after 12 hours without use.
 7. On sign-out, end the session and redirect to `/admin/login`.
 8. Changing the password needs an `aal2` session and the current password, and ends every other session.
+9. The sign-in has no Turnstile: a guessed password opens nothing without the code, and Supabase limits the attempts. If the limit is ever used to lock the owner out, turn on CAPTCHA protection in Supabase Auth, which also covers calls that go around the site.
 
 ### Recovery
 
@@ -584,7 +585,8 @@ Use Server Components by default. Add Client Components only for interaction.
 
 ## 18. Backup and Operations
 
-- Document and test a manual database export and restore.
+- Document and test a manual database export and restore: `npm run backup`, described in `README.md`. It signs in as the admin, so it needs no further secret, and it writes outside the repository.
+- A backup holds the content, the messages and the uploaded images, but not the administrator or the message limits, which belong to each project.
 - Keep separate copies of important certificates and images.
 - Never store dumps or private files in a public repository.
 - Check current free-tier quotas, inactivity pauses, and sending limits before launch.
