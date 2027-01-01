@@ -46,10 +46,11 @@ export default function RootLayout({
       className={`${hostGrotesk.variable} ${chakraPetch.variable} antialiased`}
       suppressHydrationWarning
     >
-      <head>
+      <body className="font-sans">
+        {/* Kept out of <head>: Netlify adds a comment there, and React fails to hydrate an element next to it. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className="font-sans">{children}</body>
+        {children}
+      </body>
     </html>
   );
 }
