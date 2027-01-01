@@ -68,7 +68,6 @@ commit;
 }
 
 await run(async () => {
-  console.log(`Backup of the Supabase project ${project}`);
   await signIn();
 
   const tables = {};

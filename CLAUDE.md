@@ -16,6 +16,8 @@ Phase 5 (contact messages) is built and approved. The abuse tests ran against th
 
 Phase 6 (review) is done and approved. On 2027-01-02 every admin action and page refused visitors, a password alone, other users, ended sessions and forged tokens; `portfolio-test` refused the same from outside; axe found no accessibility problem on any page. `npm run backup` and `npm run restore:files` copy and restore everything the dashboard manages; the owner's backup of `portfolio-test` was restored into an empty local copy and was identical. `scripts/admin-session.mjs` holds the sign-in that the scripts share. The sign-in page has no Turnstile on purpose: see section 8 of SPEC.md.
 
+Phase 7 (deployment) has started: the live site still runs the first release from `main`. The live Supabase project is set up from the migrations and the owner's backup, not from `seed.sql`. Its values are in `.env.live` (ignored by Git) and in Vercel. The scripts use the live project unless they get `-- --test`. Do not push to `main` before all values are in Vercel and the owner says so.
+
 Update this section when the owner approves a phase.
 
 ## Working rules
@@ -34,7 +36,7 @@ Update this section when the owner approves a phase.
 - Every admin page and mutation checks session, `admins` membership, and `aal2` on the server.
 - RLS and Storage policies enforce the same membership and `aal2` checks.
 - Admin operations use the user's session. The Supabase secret key is only for contact-form processing.
-- Never expose, log, commit, or request secrets in chat. Use `.env.local`.
+- Never expose, log, commit, or request secrets in chat. Use `.env.local` and `.env.live`.
 - Never render HTML from database content. Accept `https://` external links only.
 
 ## Content rules

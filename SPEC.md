@@ -514,6 +514,7 @@ Use Server Components by default. Add Client Components only for interaction.
 | `CONTACT_TO_EMAIL` | Server only |
 | `CONTACT_FROM_EMAIL` | Server only |
 | `RATE_LIMIT_SECRET` | Server only |
+| `CRON_SECRET` | Server only |
 
 - Confirm Supabase key names against current official documentation.
 - Never commit `.env.local` or paste secrets into prompts, code, or screenshots.
@@ -590,6 +591,7 @@ Use Server Components by default. Add Client Components only for interaction.
 - Keep separate copies of important certificates and images.
 - Never store dumps or private files in a public repository.
 - Check current free-tier quotas, inactivity pauses, and sending limits before launch.
+- Supabase pauses a free project after 7 days with little database use; a few requests a day are enough to prevent it. A daily Vercel cron job calls `/api/keep-alive`, which reads the content from the database. It answers only to `CRON_SECRET`.
 
 ## 19. Implementation Phases
 

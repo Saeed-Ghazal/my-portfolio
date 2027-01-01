@@ -1,17 +1,31 @@
 // Signs the owner in from the terminal, for the scripts beside this file. The
 // password and the code go to Supabase only, and are neither shown nor saved.
 import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
+
+// The live project by default, and the test project with `-- --test`.
+const isTest = process.argv.includes("--test");
+const settings = isTest ? ".env.local" : ".env.live";
+try {
+  process.loadEnvFile(
+    fileURLToPath(new URL(`../${settings}`, import.meta.url)),
+  );
+} catch {
+  console.error(`The file ${settings} is missing. README.md explains it.`);
+  process.exit(1);
+}
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 if (!url || !key) {
-  console.error("The two Supabase settings are missing in .env.local.");
+  console.error(`The two public Supabase settings are missing in ${settings}.`);
   process.exit(1);
 }
 
 export const BUCKET = "portfolio-public";
 export const project = new URL(url).hostname.split(".")[0];
+console.log(`The ${isTest ? "TEST" : "LIVE"} project, ${project}\n`);
 export const supabase = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });

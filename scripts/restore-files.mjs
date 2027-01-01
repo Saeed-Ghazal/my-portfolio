@@ -1,9 +1,9 @@
-// Puts the images of a backup into the project that .env.local names:
+// Puts the images of a backup into the live project:
 // `npm run restore:files -- "C:\path\to\the\backup"`. It adds what is missing and
 // changes nothing that is there. The content itself comes from restore.sql.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { BUCKET, project, run, signIn, supabase } from "./admin-session.mjs";
+import { BUCKET, run, signIn, supabase } from "./admin-session.mjs";
 
 const TYPES = {
   ".jpg": "image/jpeg",
@@ -12,14 +12,14 @@ const TYPES = {
 };
 
 await run(async () => {
-  const backup = process.argv[2];
+  const backup = process.argv.slice(2).find((text) => text !== "--test");
   if (!backup) throw new Error("Name the folder of the backup.");
   const root = path.join(backup, "files");
   const files = (await readdir(root, { recursive: true }))
     .map((file) => file.replaceAll("\\", "/"))
     .filter((file) => TYPES[path.extname(file)]);
 
-  console.log(`${files.length} images go to the Supabase project ${project}`);
+  console.log(`${files.length} images in the backup`);
   await signIn();
 
   let added = 0;
