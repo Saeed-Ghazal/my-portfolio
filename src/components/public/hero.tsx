@@ -1,6 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import Image from "next/image";
-import { profile } from "@/lib/content";
+import { splitName, type Profile } from "@/lib/content";
 import { FaceTracker } from "./face-tracker";
 import { HiddenLetter } from "./hidden-letter";
 import { HeroStage, MotionToggle } from "./hero-motion";
@@ -9,7 +9,9 @@ import { PuzzleInvite } from "./puzzle-invite";
 import { Robot } from "./robot";
 import { splitTinted } from "./tinted";
 
-export function Hero() {
+export function Hero({ profile }: { profile: Profile }) {
+  const name = splitName(profile.fullName);
+
   return (
     <HeroStage>
       <div className="hero-portrait">
@@ -44,14 +46,12 @@ export function Hero() {
           <div className="relative w-fit">
             <Robot className="hero-robot" sway leaves="down" />
             <h1 className="hero-name">
-              <span className="hero-line block">
-                {profile.displayName.first}
-              </span>{" "}
+              <span className="hero-line block">{name.first}</span>{" "}
               <span
                 className="hero-line hero-last-name block"
                 style={{ animationDelay: "120ms" }}
               >
-                {profile.displayName.last}
+                {name.last}
               </span>
             </h1>
           </div>

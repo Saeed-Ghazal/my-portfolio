@@ -2,13 +2,12 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import {
-  certificates,
-  contactEmail,
-  profile,
-  projects,
-  skillGroups,
-  socialLinks,
+  splitName,
+  type Certificate,
+  type Profile,
   type Project,
+  type SkillGroup,
+  type SocialLink,
 } from "@/lib/content";
 import { CertificateGallery } from "./certificate-gallery";
 import { CadDimension } from "./cad-dimension";
@@ -27,7 +26,11 @@ import { splitTinted } from "./tinted";
 
 const section = "shell py-16 sm:py-20 lg:py-32";
 
-export function About() {
+function EmptyNote({ children }: { children: string }) {
+  return <p className="mt-10 text-lg text-muted lg:mt-14">{children}</p>;
+}
+
+export function About({ profile }: { profile: Profile }) {
   const statement = splitTinted(
     profile.statement,
     profile.statementAccents,
@@ -105,6 +108,13 @@ function TechnologyList({ technologies }: { technologies: string[] }) {
   );
 }
 
+// Where the robot is in its photo: the center and width of the frame, in percent
+// of the photo. It belongs to that one photo, so another photo gets no frame.
+type Area = { x: number; y: number; width: number };
+const trackedAreas: Record<string, Area> = {
+  "/images/projects/face-tracking-robot.webp": { x: 36.7, y: 22, width: 23 },
+};
+
 /**
  * The hero's tracking frame, on the robot that does the tracking. The frame is
  * placed inside a box that covers the photo exactly, which holds as long as the
@@ -114,7 +124,7 @@ function TrackedArea({
   area,
   position = "50%",
 }: {
-  area: NonNullable<Project["tracked"]>;
+  area: Area;
   position?: string;
 }) {
   const across = position.split(" ")[0];
@@ -140,6 +150,8 @@ function TrackedArea({
 }
 
 function FeaturedProject({ project }: { project: Project }) {
+  const tracked = trackedAreas[project.image];
+
   return (
     <article
       style={{ "--glow": project.glow } as CSSProperties}
@@ -160,11 +172,8 @@ function FeaturedProject({ project }: { project: Project }) {
               style={{ objectPosition: project.imagePosition }}
               className="object-cover"
             />
-            {project.tracked && (
-              <TrackedArea
-                area={project.tracked}
-                position={project.imagePosition}
-              />
+            {tracked && (
+              <TrackedArea area={tracked} position={project.imagePosition} />
             )}
           </div>
         </div>
@@ -244,7 +253,7 @@ function ProjectCard({ project, span }: { project: Project; span: string }) {
   );
 }
 
-export function Projects() {
+export function Projects({ projects }: { projects: Project[] }) {
   const [featured, ...others] = projects;
 
   return (
@@ -254,31 +263,39 @@ export function Projects() {
         <h2 id="projects-title" className="section-title">
           Projects
         </h2>
-        <ShineArea>
-          <FeaturedProject project={featured} />
-          <ProjectRow count={others.length}>
-            {others.map((project, index) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                span={spans[index % spans.length]}
-              />
-            ))}
-          </ProjectRow>
-        </ShineArea>
+        {featured ? (
+          <ShineArea>
+            <FeaturedProject project={featured} />
+            {others.length > 0 && (
+              <ProjectRow count={others.length}>
+                {others.map((project, index) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    span={spans[index % spans.length]}
+                  />
+                ))}
+              </ProjectRow>
+            )}
+          </ShineArea>
+        ) : (
+          <EmptyNote>No projects to show yet.</EmptyNote>
+        )}
       </div>
     </section>
   );
 }
 
-export function Skills() {
+export function Skills({ skillGroups }: { skillGroups: SkillGroup[] }) {
   const core = skillGroups.flatMap((group) =>
     group.skills.filter((skill) => skill.core),
   );
-  const groups = skillGroups.map((group) => ({
-    label: group.label,
-    skills: group.skills.filter((skill) => !skill.core),
-  }));
+  const groups = skillGroups
+    .map((group) => ({
+      label: group.label,
+      skills: group.skills.filter((skill) => !skill.core),
+    }))
+    .filter((group) => group.skills.length > 0);
 
   return (
     <section id="skills" aria-labelledby="skills-title" className="band">
@@ -286,25 +303,30 @@ export function Skills() {
         <h2 id="skills-title" className="section-title">
           Skills
         </h2>
-        <div className="skill-group lead mt-10 pt-8 lg:mt-14 lg:pt-12">
-          <h3 className="text-xl font-semibold text-muted lg:text-2xl">
-            Core skills
-          </h3>
-          <ShineArea>
-            <ul className="mt-6 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-8 lg:gap-4 xl:grid-cols-6">
-              {core.map((skill, position) => (
-                <li
-                  key={skill.name}
-                  style={{ "--i": position } as CSSProperties}
-                  className="skill glass-card skill-tile flex flex-col gap-5 rounded-3xl p-4 text-lg leading-tight font-bold tracking-tight max-[359px]:text-base sm:p-5 sm:text-xl lg:gap-7 lg:p-6 lg:text-2xl"
-                >
-                  <SkillLogo skill={skill} />
-                  {skill.name}
-                </li>
-              ))}
-            </ul>
-          </ShineArea>
-        </div>
+        {skillGroups.length === 0 && (
+          <EmptyNote>No skills to show yet.</EmptyNote>
+        )}
+        {core.length > 0 && (
+          <div className="skill-group lead mt-10 pt-8 lg:mt-14 lg:pt-12">
+            <h3 className="text-xl font-semibold text-muted lg:text-2xl">
+              Core skills
+            </h3>
+            <ShineArea>
+              <ul className="mt-6 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-8 lg:gap-4 xl:grid-cols-6">
+                {core.map((skill, position) => (
+                  <li
+                    key={skill.name}
+                    style={{ "--i": position } as CSSProperties}
+                    className="skill glass-card skill-tile flex flex-col gap-5 rounded-3xl p-4 text-lg leading-tight font-bold tracking-tight max-[359px]:text-base sm:p-5 sm:text-xl lg:gap-7 lg:p-6 lg:text-2xl"
+                  >
+                    <SkillLogo skill={skill} />
+                    {skill.name}
+                  </li>
+                ))}
+              </ul>
+            </ShineArea>
+          </div>
+        )}
         <div className="mt-14 grid gap-y-10 lg:mt-20 lg:gap-y-9">
           {groups.map((group) => (
             <div
@@ -334,7 +356,11 @@ export function Skills() {
   );
 }
 
-export function Certificates() {
+export function Certificates({
+  certificates,
+}: {
+  certificates: Certificate[];
+}) {
   return (
     <section
       id="certificates"
@@ -346,13 +372,25 @@ export function Certificates() {
         <h2 id="certificates-title" className="section-title">
           Certificates
         </h2>
-        <CertificateGallery certificates={certificates} />
+        {certificates.length > 0 ? (
+          <CertificateGallery certificates={certificates} />
+        ) : (
+          <EmptyNote>No certificates to show yet.</EmptyNote>
+        )}
       </div>
     </section>
   );
 }
 
-export function Contact() {
+export function Contact({
+  profile,
+  socialLinks,
+}: {
+  profile: Profile;
+  socialLinks: SocialLink[];
+}) {
+  const name = splitName(profile.fullName);
+
   return (
     <section
       id="contact"
@@ -399,7 +437,7 @@ export function Contact() {
         </div>
         <div className="lg:col-span-7">
           <ContactForm
-            email={contactEmail}
+            email={profile.contactEmail}
             siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
           />
         </div>
@@ -410,8 +448,7 @@ export function Contact() {
           {/* The robot parks on the tall letters, beside the send button. */}
           <ClosingRobot />
           <p aria-hidden className="closing-name">
-            <span>{profile.displayName.first}</span>{" "}
-            <span>{profile.displayName.last}</span>
+            <span>{name.first}</span> <span>{name.last}</span>
           </p>
         </div>
       </div>

@@ -3,7 +3,7 @@
 - **Status:** Specification for planning and implementation (revision 2, 2026-12-30)
 - **Primary language:** English only
 - **Admin model:** Single administrator
-- **Implementation status:** Planning only. No application code exists yet.
+- **Implementation status:** See "Current status" in `CLAUDE.md`.
 
 Changes from revision 1 are listed in section 22.
 
@@ -116,7 +116,7 @@ In the first release the form emails the owner and stores nothing; see section 1
 - The public page may be cached.
 - Every successful admin change to public content must trigger on-demand revalidation, so it appears without redeployment.
 - Admin pages and messages must never be stored in a shared cache.
-- A Supabase outage must not expose internal errors to visitors.
+- A Supabase outage must not expose internal errors to visitors. The live site keeps the last page it made. A build that cannot reach Supabase uses the copy of the content in `src/lib/content.ts`.
 
 ### 3.11 Robot puzzle
 
@@ -215,7 +215,10 @@ PostgreSQL through Supabase. Primary keys are UUIDs unless noted. Store file pat
 | `professional_title` | TEXT | Required |
 | `short_intro` | TEXT | Required, max 300 characters |
 | `bio` | TEXT | Required |
-| `avatar_path` | TEXT | Nullable |
+| `short_intro_accents`, `statement_accents` | TEXT[] | Words of those texts that are set in color |
+| `statement` | TEXT | Required, max 400; the large text in About |
+| `contact_email` | TEXT | Required; public, shown when a message could not be sent |
+| `avatar_path` | TEXT | Nullable; the built-in portrait is used without it |
 | `updated_at` | TIMESTAMPTZ | Updated on change |
 
 ### 6.2 `projects`
@@ -227,7 +230,11 @@ PostgreSQL through Supabase. Primary keys are UUIDs unless noted. Store file pat
 | `description` | TEXT | Required |
 | `github_url` | TEXT | Required, HTTPS |
 | `demo_url` | TEXT | Nullable, HTTPS |
-| `image_path` | TEXT | Nullable |
+| `image_path` | TEXT | Nullable; required to publish |
+| `image_alt` | TEXT | Description of the image; required to publish |
+| `image_position` | TEXT | Nullable; the part to keep in view, as `30% 6%` |
+| `glow` | TEXT | Nullable; `#rrggbb` light on the card's edge |
+| `video_path`, `video_label` | TEXT | Nullable, both or neither; a clip that ships with the site, no upload |
 | `technologies` | TEXT[] | Default empty |
 | `is_published` | BOOLEAN | Default false |
 | `sort_order` | INTEGER | Required |
@@ -244,7 +251,8 @@ PostgreSQL through Supabase. Primary keys are UUIDs unless noted. Store file pat
 | `issued_at` | DATE | Nullable |
 | `expiry_date` | DATE | Nullable; not before `issued_at` |
 | `credential_url` | TEXT | Nullable, HTTPS |
-| `file_path` | TEXT | Nullable |
+| `file_path` | TEXT | Nullable; an image is required to publish |
+| `file_width`, `file_height` | INTEGER | Nullable; the image's size, required to publish |
 | `is_published` | BOOLEAN | Default false |
 | `sort_order` | INTEGER | Required |
 | `created_at`, `updated_at` | TIMESTAMPTZ | Timestamps |
@@ -254,8 +262,10 @@ PostgreSQL through Supabase. Primary keys are UUIDs unless noted. Store file pat
 | Column | Type | Notes |
 |---|---|---|
 | `id` | UUID | Primary key |
-| `name` | TEXT | Required |
-| `group_label` | TEXT | Nullable; display only |
+| `name` | TEXT | Required, unique |
+| `group_label` | TEXT | Required; display only |
+| `is_core` | BOOLEAN | Default false; shown first and larger |
+| `logo_path`, `icon` | TEXT | Exactly one: a logo, or one of the page's drawn icons |
 | `is_published` | BOOLEAN | Default false |
 | `sort_order` | INTEGER | Required |
 | `created_at`, `updated_at` | TIMESTAMPTZ | Timestamps |
@@ -265,7 +275,7 @@ PostgreSQL through Supabase. Primary keys are UUIDs unless noted. Store file pat
 | Column | Type | Notes |
 |---|---|---|
 | `id` | UUID | Primary key |
-| `platform` | TEXT | For example GitHub or LinkedIn |
+| `platform` | TEXT | Unique; `github`, `linkedin`, `youtube`, or `instagram`, which have an icon |
 | `label` | TEXT | Required, accessible label |
 | `url` | TEXT | Required, HTTPS |
 | `is_active` | BOOLEAN | Default true |
@@ -315,6 +325,7 @@ Never store Turnstile tokens or raw IP addresses.
 - Break ties in `sort_order` using `created_at`, then `id`.
 - Use transactions for multi-step updates that must stay consistent.
 - Never store secrets in content fields.
+- Image and file paths are either a file that ships with the site (`/images/...`) or an object in the storage bucket, which has no leading slash.
 
 ## 7. Authorization and Row Level Security
 
@@ -328,12 +339,13 @@ Enable RLS on every application table.
 | `messages` | None | Read, update, delete |
 | `admins` | None | See below |
 | `contact_rate_limits` | None | None; server function only |
-| Storage objects | Read public files | Upload, update, delete |
+| Storage objects | Read public files by address; no listing | List, upload, delete |
 
 ### Rules
 
 - **Admin policies must check both `admins` membership and `aal2` in the JWT.** A stolen password alone must not grant access through the Supabase API.
 - Apply the same check to Storage policies.
+- Grant each right by name in the migrations. Do not rely on the project's default privileges.
 - Put the check in one `SECURITY DEFINER` helper such as `is_admin()`, with a fixed safe `search_path` and restricted execute privileges. This also avoids recursive policies.
 - An authenticated user may read only their own `admins` row, which the MFA flow needs before `aal2`. No client may insert, update, or delete rows.
 - Admin operations use the admin's own session, so RLS always applies. They must not use the service-role/secret key.
@@ -398,7 +410,7 @@ Use one public bucket, `portfolio-public`, for the avatar, project images, and c
 - Configure the Server Action body limit, whose default is below 4 MB, and keep the total request within Vercel's limit.
 - Generate random object paths. Never use the original filename as a path.
 - Store only the path in the database.
-- When replacing a file: upload the new one, update the record, then delete the old one. Log cleanup failures.
+- Files are never overwritten, so there is no update policy. When replacing a file: upload the new one, update the record, then delete the old one. Log cleanup failures.
 - Files are reachable by URL even if their record is unpublished. The admin UI must not suggest otherwise.
 
 ## 11. Ordering
@@ -593,7 +605,7 @@ See `CLAUDE.md`.
 
 ## 21. Current Instruction
 
-Planning only. Do not create application code, install dependencies, provision services, or deploy until the owner explicitly approves the next phase.
+Do not start a phase until the owner explicitly approves it.
 
 ## 22. Changes from Revision 1
 

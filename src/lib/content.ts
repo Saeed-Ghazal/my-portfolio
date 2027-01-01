@@ -1,5 +1,5 @@
-// Phase 1 content. Supabase replaces this file in Phase 2.
-// Project and skill details come from the owner's public GitHub READMEs.
+// The shape of the site's content, and a built-in copy of it. The live content
+// is in Supabase; see site-content.ts for when this copy is used.
 
 export type Project = {
   id: string;
@@ -12,9 +12,6 @@ export type Project = {
   imagePosition?: string;
   /** Light on the card's edge under the pointer, taken from the photo. */
   glow?: string;
-  /** Part of a square photo to put the tracking frame on: its center and
-      width, in percent of the photo. */
-  tracked?: { x: number; y: number; width: number };
   video?: { src: string; label: string };
   technologies: string[];
 };
@@ -23,14 +20,9 @@ export type Certificate = {
   id: string;
   title: string;
   issuer: string;
-  /** As written on the certificate; null when it carries no date. Kept on
-      record; the page does not show it. */
-  issuedAt: string | null;
   detail: string | null;
-  /** Kept on record; the page does not link to it. */
-  credentialUrl: string | null;
-  /** 1600 pixels wide. */
   image: string;
+  /** Of the image at a width of 1600 pixels. */
   imageHeight: number;
 };
 
@@ -60,21 +52,49 @@ export type SocialLink = {
   url: string;
 };
 
-export const profile = {
-  displayName: { first: "Saeed", last: "Abdelwahab" },
+export type Profile = {
+  fullName: string;
+  title: string;
+  shortIntro: string;
+  /** Words of the short introduction that are set in color. */
+  shortIntroAccents: string[];
+  statement: string;
+  statementAccents: string[];
+  bio: string;
+  /** Shown when a message could not be sent. The owner made it public. */
+  contactEmail: string;
+  portrait: string;
+};
+
+export type SiteContent = {
+  profile: Profile;
+  projects: Project[];
+  certificates: Certificate[];
+  skillGroups: SkillGroup[];
+  socialLinks: SocialLink[];
+};
+
+/** The name as the page sets it in large type: the last word on its own. */
+export function splitName(fullName: string) {
+  const words = fullName.trim().split(/\s+/);
+  const last = words.pop() ?? "";
+  return { first: words.join(" "), last };
+}
+
+const profile: Profile = {
   fullName: "Saeed Abdelwahab",
   title: "AI Engineer",
   shortIntro: "AI engineer building machines that see, decide and move.",
-  /** Words of the short introduction that are set in color. */
   shortIntroAccents: ["see", "decide", "move"],
   statement:
     "I develop intelligent systems and 3D designs, combining creativity and technology to turn ideas into working projects.",
   statementAccents: ["intelligent systems", "3D designs", "working projects"],
   bio: "My projects run from computer vision to competition robots. They bring together the parts I enjoy most: the model, the control code, the electronics and the 3D design that holds it all.",
+  contactEmail: "saeed.montaser.ai@gmail.com",
   portrait: "/images/saeed-portrait.webp",
 };
 
-export const projects: Project[] = [
+const projects: Project[] = [
   {
     id: "face-tracking-robot",
     title: "Face-Tracking Robot",
@@ -86,7 +106,6 @@ export const projects: Project[] = [
       "Webcam on a black pan-tilt stand beside its solar-powered battery box",
     imagePosition: "30% 6%",
     glow: "#5aa2ff",
-    tracked: { x: 36.7, y: 22, width: 23 },
     video: {
       src: "/videos/face-tracking-robot.mp4",
       label:
@@ -154,7 +173,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const skillGroups: SkillGroup[] = [
+const skillGroups: SkillGroup[] = [
   {
     label: "Code and libraries",
     skills: [
@@ -200,14 +219,12 @@ export const skillGroups: SkillGroup[] = [
 ];
 
 // Details are copied from the owner's certificates.
-export const certificates: Certificate[] = [
+const certificates: Certificate[] = [
   {
     id: "python-data-science",
     title: "Python for Data Science & AI: Hands-On Development",
     issuer: "IBM, through Coursera",
-    issuedAt: "December 2026",
     detail: null,
-    credentialUrl: "https://coursera.org/verify/C7N9U4E5EKIR",
     image: "/images/certificates/ibm-python-data-science.webp",
     imageHeight: 1227,
   },
@@ -215,9 +232,7 @@ export const certificates: Certificate[] = [
     id: "computer-vision",
     title: "Python for Computer Vision with OpenCV and Deep Learning",
     issuer: "Udemy",
-    issuedAt: "March 2025",
     detail: null,
-    credentialUrl: "https://ude.my/UC-a92a34df-b0a5-40cd-8b67-6752d51efd8a",
     image: "/images/certificates/computer-vision.webp",
     imageHeight: 1190,
   },
@@ -225,10 +240,7 @@ export const certificates: Certificate[] = [
     id: "data-science-ml",
     title: "Data Science & Machine Learning",
     issuer: "Microsoft Student Club EELU",
-    // Dated 11-4-2025; the day and month order is not clear.
-    issuedAt: "2025",
     detail: null,
-    credentialUrl: null,
     image: "/images/certificates/data-science-ml.webp",
     imageHeight: 1159,
   },
@@ -236,9 +248,7 @@ export const certificates: Certificate[] = [
     id: "n8n-automation",
     title: "n8n Automation",
     issuer: "IEEE SIGHT, Hashemite University",
-    issuedAt: null,
     detail: null,
-    credentialUrl: null,
     image: "/images/certificates/n8n-automation.webp",
     imageHeight: 1131,
   },
@@ -246,18 +256,13 @@ export const certificates: Certificate[] = [
     id: "careers-age-of-ai",
     title: "Careers and Business in the Age of AI",
     issuer: "UnoFirm",
-    issuedAt: "December 2026",
     detail: "Workshop attendance",
-    credentialUrl: null,
     image: "/images/certificates/careers-age-of-ai.webp",
     imageHeight: 1131,
   },
 ];
 
-/** Shown when a message could not be sent. The owner made it public. */
-export const contactEmail = "saeed.montaser.ai@gmail.com";
-
-export const socialLinks: SocialLink[] = [
+const socialLinks: SocialLink[] = [
   {
     platform: "github",
     label: "GitHub",
@@ -279,3 +284,11 @@ export const socialLinks: SocialLink[] = [
     url: "https://www.instagram.com/saeed_ghazalll/",
   },
 ];
+
+export const snapshot: SiteContent = {
+  profile,
+  projects,
+  certificates,
+  skillGroups,
+  socialLinks,
+};

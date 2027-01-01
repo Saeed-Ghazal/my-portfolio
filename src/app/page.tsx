@@ -10,13 +10,16 @@ import {
 } from "@/components/public/sections";
 import { PuzzleNote } from "@/components/public/puzzle-note";
 import { SiteHeader } from "@/components/public/site-header";
-import { profile } from "@/lib/content";
+import { getSiteContent } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function Home() {
+export default async function Home() {
+  const { profile, projects, skillGroups, certificates, socialLinks } =
+    await getSiteContent();
+
   return (
     <>
       <a
@@ -27,12 +30,12 @@ export default function Home() {
       </a>
       <SiteHeader name={profile.fullName} />
       <main>
-        <Hero />
-        <About />
-        <Projects />
-        <Skills />
-        <Certificates />
-        <Contact />
+        <Hero profile={profile} />
+        <About profile={profile} />
+        <Projects projects={projects} />
+        <Skills skillGroups={skillGroups} />
+        <Certificates certificates={certificates} />
+        <Contact profile={profile} socialLinks={socialLinks} />
       </main>
       <footer className="border-t border-line">
         <div className="shell flex flex-wrap items-center justify-between gap-4 py-8">

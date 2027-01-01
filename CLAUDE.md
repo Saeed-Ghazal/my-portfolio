@@ -6,7 +6,11 @@ Read `SPEC.md` before making changes. It is the source of truth for scope, schem
 
 ## Current status
 
-Phase 1 (public UI) is built and approved. The owner approved a first release before Phase 2: the public page, with a contact form that emails the owner through `/api/contact` (Turnstile, then Resend) and stores nothing until Phase 5. Content lives in `src/lib/content.ts`; the certificates are real (source files in `references/Certificates`, never committed). The public address comes from `src/lib/site.ts`, security headers from `next.config.ts`. There is no Supabase or admin code yet. Update this section when the owner approves a phase.
+Phase 1 (public UI) is built and approved. The owner approved a first release before Phase 2: the public page, with a contact form that emails the owner through `/api/contact` (Turnstile, then Resend) and stores nothing until Phase 5. The certificates are real (source files in `references/Certificates`, never committed). The public address comes from `src/lib/site.ts`, security headers from `next.config.ts`.
+
+Phase 2 (database) is built on the Supabase project `portfolio-test` and approved. Phase 3 (admin access) is in progress. The live site does not use it yet: that needs a production project and its two values in Vercel. `supabase/migrations` holds the schema and access rules, `supabase/seed.sql` the owner's content. Both were run by hand in the SQL Editor, which does not record them: use `supabase migration repair` before the first `supabase db push`. `src/lib/site-content.ts` reads and caches the content; `src/lib/content.ts` holds its types and the built-in copy. Public sign-up is still on in Supabase and has to be turned off in Phase 3. There is no admin code yet.
+
+Update this section when the owner approves a phase.
 
 ## Working rules
 
@@ -37,3 +41,4 @@ Phase 1 (public UI) is built and approved. The owner approved a first release be
 - `npm run lint`: ESLint
 - `npx tsc --noEmit`: type check
 - `npm run build`: production build
+- `npm run test:db`: access rules, in an in-memory Postgres

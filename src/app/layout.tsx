@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Chakra_Petch, Host_Grotesk } from "next/font/google";
-import { profile } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
+import { getSiteContent } from "@/lib/site-content";
 import "./globals.css";
 
 const hostGrotesk = Host_Grotesk({
@@ -16,23 +16,25 @@ const chakraPetch = Chakra_Petch({
   subsets: ["latin"],
 });
 
-const title = `${profile.fullName}, ${profile.title}`;
-const description =
-  `Portfolio of ${profile.fullName}, an AI engineer working across computer vision, robotics and 3D design.`;
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile } = await getSiteContent();
+  const title = `${profile.fullName}, ${profile.title}`;
+  const description = `Portfolio of ${profile.fullName}, an AI engineer working across computer vision, robotics and 3D design.`;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
-  description,
-  openGraph: {
+  return {
+    metadataBase: new URL(siteUrl),
     title,
     description,
-    url: "/",
-    type: "website",
-    siteName: profile.fullName,
-  },
-  twitter: { card: "summary_large_image" },
-};
+    openGraph: {
+      title,
+      description,
+      url: "/",
+      type: "website",
+      siteName: profile.fullName,
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 // Applies a saved light theme before first paint. Dark is the default.
 const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch{}`;
