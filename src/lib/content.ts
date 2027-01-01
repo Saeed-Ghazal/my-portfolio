@@ -1,3 +1,5 @@
+import type { SocialPlatform } from "./platforms";
+
 // The shape of the site's content, and a built-in copy of it. The live content
 // is in Supabase; see site-content.ts for when this copy is used.
 
@@ -6,6 +8,7 @@ export type Project = {
   title: string;
   description: string;
   githubUrl: string;
+  demoUrl?: string;
   image: string;
   imageAlt: string;
   /** CSS object-position that keeps the subject visible when cropped. */
@@ -43,8 +46,6 @@ export type Skill = {
 } & ({ logo: string } | { icon: SkillIcon });
 
 export type SkillGroup = { label: string; skills: Skill[] };
-
-export type SocialPlatform = "github" | "linkedin" | "youtube" | "instagram";
 
 export type SocialLink = {
   platform: SocialPlatform;

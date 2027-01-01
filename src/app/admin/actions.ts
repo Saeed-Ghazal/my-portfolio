@@ -1,10 +1,12 @@
 "use server";
 
+import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { requireAdmin, requirePassword } from "@/lib/auth";
+import { supabaseKey, supabaseUrl } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
-export type FormState = { error?: string };
+export type FormState = { error?: string; done?: string };
 export type SetupState = FormState & {
   setup?: { factorId: string; qrCode: string; secret: string };
 };
@@ -12,6 +14,7 @@ export type SetupState = FormState & {
 const UNAVAILABLE =
   "The database could not be reached. Please try again in a few minutes.";
 const TOO_MANY = "Too many attempts. Wait a few minutes and try again.";
+const WRONG_PASSWORD = "The current password is not right.";
 const WRONG_CODE = "That code is not right. Use the newest one in the app.";
 
 function text(form: FormData, field: string, limit: number) {
@@ -156,6 +159,67 @@ export async function removeDevice(
   // Ends the sessions, among them one that used the removed device.
   await signOut();
   return {};
+}
+
+/** Needs the current password too, in case the browser was left open. */
+export async function changePassword(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const { supabase, user } = await requireAdmin();
+  const [current, next, repeated] = ["current", "next", "repeated"].map(
+    (field) => String(form.get(field) ?? ""),
+  );
+  if (!current || current.length > 200) return { error: WRONG_PASSWORD };
+  if (next.length < 12)
+    return { error: "Use at least 12 characters for the new password." };
+  // Supabase stores no more than this.
+  if (Buffer.byteLength(next) > 72)
+    return {
+      error: "The new password is too long. Use at most 72 characters.",
+    };
+  if (next !== repeated)
+    return { error: "The two new passwords are not the same." };
+  if (next === current)
+    return { error: "Choose a password that differs from the current one." };
+
+  // Signing in is how Supabase checks a password. This session ends right away
+  // and never passes the second factor.
+  const check = createPlainClient(supabaseUrl!, supabaseKey!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error: refusal } = await check.auth.signInWithPassword({
+    email: user.email!,
+    password: current,
+  });
+  if (refusal?.status === 429) return { error: TOO_MANY };
+  if (refusal)
+    return {
+      error:
+        refusal.status && refusal.status < 500 ? WRONG_PASSWORD : UNAVAILABLE,
+    };
+  await check.auth.signOut({ scope: "local" });
+
+  const { error } = await supabase.auth.updateUser({
+    password: next,
+    current_password: current,
+  });
+  if (error?.code === "weak_password")
+    return {
+      error:
+        "Supabase finds this password too easy to guess. Choose another one.",
+    };
+  if (error?.status === 429) return { error: TOO_MANY };
+  if (error) {
+    console.error("Changing the password failed:", error.code);
+    return { error: "The password was not changed. Please try again." };
+  }
+  const { error: stillOpen } = await supabase.auth.signOut({ scope: "others" });
+  return {
+    done: stillOpen
+      ? "Your password is changed. Sign out and in again, to end the sessions on other devices."
+      : "Your password is changed. Every other device was signed out.",
+  };
 }
 
 /** Ends the admin's sessions on every device. */

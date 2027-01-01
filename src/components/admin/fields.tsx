@@ -2,15 +2,21 @@
 
 import { useFormStatus } from "react-dom";
 
-/** Shows that its form is on its way, and sends it once. */
+/**
+ * Shows that its form is on its way, and sends it once. A form that is sent by
+ * script says so itself, with `pending`.
+ */
 export function SubmitButton({
   children,
   plain = false,
+  pending: sentByScript,
 }: {
   children: React.ReactNode;
   plain?: boolean;
+  pending?: boolean;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = sentByScript ?? status.pending;
   return (
     <button
       type="submit"

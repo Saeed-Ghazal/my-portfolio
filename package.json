@@ -11,13 +11,16 @@
     "check:admin": "node --env-file=.env.local scripts/check-admin-access.mjs"
   },
   "dependencies": {
+    "@dnd-kit/helpers": "^0.5.4",
+    "@dnd-kit/react": "^0.5.4",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.97.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

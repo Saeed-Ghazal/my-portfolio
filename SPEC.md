@@ -159,11 +159,12 @@ Show these admin-only counts, clearly labelled as content counts and not visitor
 - Create, edit, publish/unpublish, reorder, and delete.
 - Edit title, description, technology labels, GitHub URL, optional demo URL, and optional image.
 - Preview the card.
+- A demo link appears on the card when there is a demo URL.
 
 ### 4.5 Certificates
 
 - Create, edit, publish/unpublish, reorder, and delete.
-- Edit title, issuer, dates, description, verification URL, and optional image or PDF.
+- Edit title, issuer, dates, description, verification URL, and optional image. The page shows images only, so the form takes no PDF.
 - Show a reminder beside the upload field that files are public.
 
 ### 4.6 Skills
@@ -191,7 +192,7 @@ All deletions require confirmation.
 |---|---|---|
 | `/` | Public portfolio | Everyone |
 | `/admin/login` | Sign in | Everyone |
-| `/admin/mfa` | MFA enrollment and challenge; with `aal2`, the list of devices | Authenticated user in `admins` |
+| `/admin/mfa` | MFA enrollment and challenge; with `aal2`, the list of devices and the password | Authenticated user in `admins` |
 | `/admin` | Overview | Admin with `aal2` |
 | `/admin/profile` | Profile | Admin with `aal2` |
 | `/admin/projects` | Projects | Admin with `aal2` |
@@ -275,7 +276,7 @@ PostgreSQL through Supabase. Primary keys are UUIDs unless noted. Store file pat
 | Column | Type | Notes |
 |---|---|---|
 | `id` | UUID | Primary key |
-| `platform` | TEXT | Unique; `github`, `linkedin`, `youtube`, or `instagram`, which have an icon |
+| `platform` | TEXT | A site from `src/lib/platforms.ts`, which has an icon, or `other`. Unique except for `other` |
 | `label` | TEXT | Required, accessible label |
 | `url` | TEXT | Required, HTTPS |
 | `is_active` | BOOLEAN | Default true |
@@ -361,6 +362,7 @@ Enable RLS on every application table.
 5. Verify the user server-side on every protected route and mutation, using the current recommended Supabase SSR approach.
 6. Never store tokens in custom local storage. The session is in `httpOnly` cookies that are sent to `/admin` only, and it ends after 12 hours without use.
 7. On sign-out, end the session and redirect to `/admin/login`.
+8. Changing the password needs an `aal2` session and the current password, and ends every other session.
 
 ### Recovery
 
@@ -408,6 +410,7 @@ Use one public bucket, `portfolio-public`, for the avatar, project images, and c
 - Maximum 4 MB per file. Set size and MIME limits on the bucket too.
 - Validate extension and actual file signature on the server. Do not trust the browser's MIME type.
 - Configure the Server Action body limit, whose default is below 4 MB, and keep the total request within Vercel's limit.
+- The browser scales images to 2000 pixels at most and draws them anew, which also leaves out camera data such as the location.
 - Generate random object paths. Never use the original filename as a path.
 - Store only the path in the database.
 - Files are never overwritten, so there is no update policy. When replacing a file: upload the new one, update the record, then delete the old one. Log cleanup failures.
@@ -419,7 +422,7 @@ Applies to projects, certificates, skills, and social links.
 
 - Use a maintained, accessible drag-and-drop library.
 - Also provide keyboard operation or move-up/move-down buttons.
-- Save through one protected, transactional operation.
+- Save through one protected, transactional operation: the database function `set_order`, which runs with the admin's own rights.
 - Validate that the submitted IDs belong to the collection.
 
 ## 12. Technology Stack

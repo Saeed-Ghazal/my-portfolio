@@ -4,6 +4,7 @@ import { CodeForm } from "@/components/admin/code-form";
 import { DeviceList } from "@/components/admin/device-list";
 import { DeviceSetup } from "@/components/admin/device-setup";
 import { SubmitButton } from "@/components/admin/fields";
+import { PasswordForm } from "@/components/admin/password-form";
 import { SignInCard } from "@/components/admin/sign-in-card";
 import { requirePassword } from "@/lib/auth";
 
@@ -11,10 +12,10 @@ export const instant = false;
 
 /**
  * The second factor: connecting the first device, the code of a sign-in, or,
- * for an admin who passed both steps, the list of devices.
+ * for an admin who passed both steps, the devices and the password.
  */
 export default async function SecondFactorPage() {
-  const { devices, hasSecondFactor } = await requirePassword();
+  const { user, devices, hasSecondFactor } = await requirePassword();
 
   if (devices.length === 0)
     return (
@@ -55,6 +56,10 @@ export default async function SecondFactorPage() {
       <h2 className="mt-9 text-xl font-semibold">Add a device</h2>
       {/* The key starts the form again after a device was added. */}
       <DeviceSetup key={devices.length} suggestedName="" />
+      <h2 className="mt-9 border-t border-line pt-8 text-xl font-semibold">
+        Change your password
+      </h2>
+      <PasswordForm email={user.email ?? ""} />
       <p className="mt-9">
         <Link
           href="/admin"

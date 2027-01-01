@@ -21,10 +21,22 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Images that were uploaded in the dashboard.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    remotePatterns: supabaseUrl
+      ? [new URL(`${supabaseUrl}/storage/v1/object/public/portfolio-public/**`)]
+      : [],
+  },
+  experimental: {
+    // An image of 4 MB and the fields sent with it. Vercel takes 4.5 MB.
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

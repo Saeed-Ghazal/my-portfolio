@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { signOut } from "@/app/admin/actions";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { SubmitButton } from "@/components/admin/fields";
 import { requireAdmin } from "@/lib/auth";
 
@@ -18,17 +18,7 @@ export default async function ProtectedLayout({
     <>
       <header className="border-b border-line">
         <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
-          <nav aria-label="Admin" className="flex flex-wrap gap-x-6 gap-y-2">
-            <Link href="/admin" className="py-2 font-semibold">
-              Overview
-            </Link>
-            <Link href="/admin/mfa" className="py-2 font-semibold">
-              Devices
-            </Link>
-            <Link href="/" className="py-2 font-semibold text-muted">
-              View site
-            </Link>
-          </nav>
+          <AdminNav />
           <form action={signOut}>
             <SubmitButton plain>Sign out</SubmitButton>
           </form>

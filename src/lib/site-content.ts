@@ -10,12 +10,11 @@ import {
   type SkillIcon,
   type SocialLink,
 } from "./content";
+import { fileUrl } from "./files";
+import { supabaseKey as key, supabaseUrl as url } from "./supabase/config";
 
 /** Marks everything that shows the site's content, to refresh it at once. */
 export const CONTENT_TAG = "content";
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 // While the live site runs, a failed refresh must reach Next.js, which then
 // keeps the page it has. A build or a local server has no page to keep.
@@ -36,8 +35,11 @@ export async function getSiteContent(): Promise<SiteContent> {
   }
   try {
     const content = await readContent();
-    // It hardly ever expires, so the page outlives a long database outage.
-    cacheLife({ stale: 300, revalidate: 60 * 60, expire: 365 * day });
+    // A change in the dashboard refreshes the page at once. Should it arrive
+    // while Next.js is still making the page, the old content is kept: the
+    // regular refresh then puts that right within minutes. The content hardly
+    // ever expires, so the page outlives a long database outage.
+    cacheLife({ stale: 300, revalidate: 5 * 60, expire: 365 * day });
     return content;
   } catch (error) {
     if (hasPageToKeep) throw error;
@@ -56,7 +58,7 @@ async function readContent(): Promise<SiteContent> {
       ),
       read<ProjectRow>(
         "projects",
-        "id,title,description,github_url,image_path,image_alt,image_position,glow,video_path,video_label,technologies",
+        "id,title,description,github_url,demo_url,image_path,image_alt,image_position,glow,video_path,video_label,technologies",
         "is_published",
       ),
       read<CertificateRow>(
@@ -83,7 +85,9 @@ async function readContent(): Promise<SiteContent> {
       statementAccents: profile.statement_accents,
       bio: profile.bio,
       contactEmail: profile.contact_email,
-      portrait: profile.avatar_path ?? snapshot.profile.portrait,
+      portrait: profile.avatar_path
+        ? fileUrl(profile.avatar_path)
+        : snapshot.profile.portrait,
     },
     projects: projects.map(toProject),
     certificates: certificates.map(toCertificate),
@@ -137,6 +141,7 @@ type ProjectRow = {
   title: string;
   description: string;
   github_url: string;
+  demo_url: string | null;
   image_path: string;
   image_alt: string;
   image_position: string | null;
@@ -170,7 +175,8 @@ function toProject(row: ProjectRow): Project {
     title: row.title,
     description: row.description,
     githubUrl: row.github_url,
-    image: row.image_path,
+    demoUrl: row.demo_url ?? undefined,
+    image: fileUrl(row.image_path),
     imageAlt: row.image_alt,
     imagePosition: row.image_position ?? undefined,
     glow: row.glow ?? undefined,
@@ -188,7 +194,7 @@ function toCertificate(row: CertificateRow): Certificate {
     title: row.title,
     issuer: row.issuer,
     detail: row.description,
-    image: row.file_path,
+    image: fileUrl(row.file_path),
     imageHeight: Math.round((1600 * row.file_height) / row.file_width),
   };
 }
@@ -203,7 +209,7 @@ function groupSkills(rows: SkillRow[]): SkillGroup[] {
       name: row.name,
       core: row.is_core,
       ...(row.logo_path
-        ? { logo: row.logo_path }
+        ? { logo: fileUrl(row.logo_path) }
         : { icon: row.icon ?? "brain" }),
     });
   }

@@ -264,6 +264,7 @@ test("the tables refuse bad content", async () => {
     `update public.certificates set is_published = true, file_path = 'certificates/${fileId}.pdf'`,
     "update public.skills set icon = 'brain', logo_path = '/images/skills/c.svg'",
     "update public.social_links set url = 'ftp://example.com'",
+    "update public.social_links set platform = '<b>' where platform = 'github'",
     "insert into public.profile (singleton, full_name, professional_title, short_intro, statement, bio, contact_email) values (false, 'x', 'x', 'x', 'x', 'x', 'x@example.com')",
   ];
   for (const sql of bad)
@@ -286,4 +287,59 @@ test("a change moves updated_at", async () => {
     "update public.projects set sort_order = sort_order returning updated_at > created_at as moved",
   );
   assert.ok(rows.every((row) => row.moved));
+});
+
+test("only the full admin sorts a list, and only as a whole", async () => {
+  const { rows } = await db.query(
+    "select id from public.projects order by sort_order",
+  );
+  const ids = rows.map((row) => row.id);
+  const sort = (list, sorted) =>
+    `select public.set_order('${list}', array[${sorted.map((id) => `'${id}'`)}]::uuid[])`;
+
+  for (const user of Object.values(outsiders))
+    await assert.rejects(as(user, sort("projects", ids)), denied);
+
+  const turned = ids.toReversed();
+  await db.exec("begin");
+  await db.query("select set_config('request.jwt.claims', $1, true)", [
+    JSON.stringify(admin.claims),
+  ]);
+  await db.exec("set local role authenticated");
+  await db.query(sort("projects", turned));
+  const after = await db.query(
+    "select id, sort_order from public.projects order by sort_order",
+  );
+  await db.exec("rollback");
+  assert.deepEqual(
+    after.rows,
+    turned.map((id, index) => ({ id, sort_order: index })),
+  );
+
+  const changed = { code: "P0001" };
+  await assert.rejects(as(admin, sort("projects", ids.slice(1))), changed);
+  await assert.rejects(as(admin, sort("projects", [...ids, ids[0]])), (error) =>
+    ["P0001", "21000"].includes(error.code),
+  );
+  await assert.rejects(as(admin, sort("projects", [...ids, fileId])), changed);
+  await assert.rejects(as(admin, sort("skills", ids)), changed);
+  await assert.rejects(
+    as(admin, "select public.set_order('projects', null)"),
+    changed,
+  );
+  for (const list of ["admins", "profile", "messages"])
+    await assert.rejects(as(admin, sort(list, ids)), { code: "22023" });
+});
+
+test("a site has one link, other sites have any number", async () => {
+  const add = (...names) =>
+    `insert into public.social_links (platform, label, url, sort_order) values ${names
+      .map((name) => `('${name}', 'x', 'https://example.com', 9)`)
+      .join(", ")}`;
+  assert.equal(
+    (await as(admin, add("whatsapp", "x", "other", "other"))).changed,
+    4,
+  );
+  await assert.rejects(as(admin, add("github")), { code: "23505" });
+  await assert.rejects(as(admin, add("x", "x")), { code: "23505" });
 });

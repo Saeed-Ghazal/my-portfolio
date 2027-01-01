@@ -27,6 +27,8 @@ On an empty Supabase project, run the files in `supabase/migrations`, then `supa
 
 It is at `/admin`, and needs the two Supabase settings.
 
+It edits the profile, projects, certificates, skills and links. What is saved appears on the site at once. An image that is replaced or deleted is gone for good, so keep the originals.
+
 **Create the administrator, once per Supabase project:**
 
 1. In Supabase, under Authentication, turn off "Allow new users to sign up".
