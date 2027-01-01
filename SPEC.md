@@ -191,7 +191,7 @@ All deletions require confirmation.
 |---|---|---|
 | `/` | Public portfolio | Everyone |
 | `/admin/login` | Sign in | Everyone |
-| `/admin/mfa` | MFA enrollment and challenge | Authenticated user in `admins` |
+| `/admin/mfa` | MFA enrollment and challenge; with `aal2`, the list of devices | Authenticated user in `admins` |
 | `/admin` | Overview | Admin with `aal2` |
 | `/admin/profile` | Profile | Admin with `aal2` |
 | `/admin/projects` | Projects | Admin with `aal2` |
@@ -359,7 +359,7 @@ Enable RLS on every application table.
 3. Enroll TOTP immediately after provisioning, before the site is publicly deployed.
 4. Require `aal2` before any protected access.
 5. Verify the user server-side on every protected route and mutation, using the current recommended Supabase SSR approach.
-6. Never store tokens in custom local storage.
+6. Never store tokens in custom local storage. The session is in `httpOnly` cookies that are sent to `/admin` only, and it ends after 12 hours without use.
 7. On sign-out, end the session and redirect to `/admin/login`.
 
 ### Recovery
